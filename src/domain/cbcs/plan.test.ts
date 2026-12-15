@@ -10,6 +10,7 @@ import {
   sourceInfo,
   quoteTotal,
   dossier,
+  draftStages,
   contains,
 } from './plan';
 
@@ -60,6 +61,19 @@ describe('Plano de engenharia e acervo', () => {
     expect(data[5].quantities[0].item).toBe('Cobertura');
     expect(data[3].phases[0].id).toBe('random');
     expect(stageData(null, stages[0]).groups).toEqual([]);
+  });
+  it('exporta um estudo independente e copia apenas etapas sem registros da obra', () => {
+    const draft = { E01: { ...emptyLog(), note: 'Ceará' }, E04: { ...emptyLog(), owner: 'Equipe A' } };
+    const saved = { E01: { ...emptyLog(), note: 'Piauí' } };
+    const file = dossier(null, draft);
+    expect(file.mode).toBe('draft');
+    expect(file.project).toBeNull();
+    expect(file.studies).toBeNull();
+    expect(file.stages[0].note).toBe('Ceará');
+    const copy: Record<string, ReturnType<typeof emptyLog>> = { ...saved, ...draftStages(draft, saved) };
+    expect(copy.E01.note).toBe('Piauí');
+    expect(copy.E04.owner).toBe('Equipe A');
+    expect(draftStages(draft, copy)).toEqual({});
   });
   it('mantém pendência de preço, frete e revisão separados do orçamento original', () => {
     const log = emptyLog();

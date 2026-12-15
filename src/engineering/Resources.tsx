@@ -222,7 +222,7 @@ export function Resources({ step, project, log, catalog, save }: Props) {
       <section className="en-box">
         <div className="en-line">
           <h2>Recursos da etapa</h2>
-          <button className="en-btn primary" disabled={!project} onClick={() => show({})}>
+          <button className="en-btn primary" onClick={() => show({})}>
             <Plus />
             Novo recurso
           </button>
@@ -249,7 +249,7 @@ export function Resources({ step, project, log, catalog, save }: Props) {
         <h3>O que levantar</h3>
         <div className="en-tags">
           {step.resources.map((name) => (
-            <button key={name} disabled={!project} onClick={() => show({ name })}>
+            <button key={name} onClick={() => show({ name })}>
               <Plus />
               {name}
             </button>
@@ -294,7 +294,8 @@ export function Resources({ step, project, log, catalog, save }: Props) {
         <p>
           Preços de referência {project?.region ? 'para ' + project.region : ''}{' '}
           {catalog?.unit_prices_reference_date ? ' · ' + catalog.unit_prices_reference_date : ''}. Busque em
-          todo o catálogo ou pesquise um serviço.
+          todo o catálogo ou pesquise um serviço.{' '}
+          {!project && 'A consulta de fornecedores usa a localização de uma obra cadastrada.'}
         </p>
         <form
           className="en-tools"
@@ -330,7 +331,7 @@ export function Resources({ step, project, log, catalog, save }: Props) {
           )}
         </div>
         {!catalog ? (
-          <p>Catálogo indisponível. Você pode cadastrar recursos manualmente.</p>
+          <p>Catálogo indisponível. Use Novo recurso para registrar uma cotação manualmente.</p>
         ) : !matches.length ? (
           <p>{q ? 'Sem correspondência no catálogo.' : 'Digite um termo para pesquisar outros recursos.'}</p>
         ) : null}
@@ -362,9 +363,7 @@ export function Resources({ step, project, log, catalog, save }: Props) {
                 >
                   <Truck />
                 </button>
-                <button disabled={!project} onClick={() => show(item)}>
-                  Cotar
-                </button>
+                <button onClick={() => show(item)}>Cotar</button>
               </div>
             </div>
           );

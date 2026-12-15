@@ -3,17 +3,7 @@ import { Bookmark, BookmarkCheck, ExternalLink, Play, Search } from 'lucide-reac
 import { archive, contains, localGuide, research, sourceInfo, titles, watch } from '../domain/cbcs/plan';
 import type { Log, Step } from '../domain/cbcs/plan';
 
-export function Library({
-  step,
-  log,
-  save,
-  active,
-}: {
-  step: Step;
-  log: Log;
-  save: (patch: Partial<Log>) => void;
-  active: boolean;
-}) {
+export function Library({ step, log, save }: { step: Step; log: Log; save: (patch: Partial<Log>) => void }) {
   const [q, set] = useState('');
   const [limit, more] = useState(10);
   const cards = archive.cards.filter((c) =>
@@ -24,7 +14,6 @@ export function Library({
   );
   const hits = q.trim() ? Object.entries(titles).filter(([id, name]) => contains(name + ' ' + id, q)) : [];
   function toggle(key: string) {
-    if (!active) return null;
     const selected = log.sources.includes(key);
     return (
       <button

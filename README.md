@@ -4,6 +4,8 @@ O [plano de engenharia](https://casadossonhos.systentando.com/engenharia) reúne
 
 ## Fluxo de planejamento
 
+Sem obra aberta, o **Modo de estudo** permite editar um rascunho por navegador, inclusive quando o catálogo não responde. Ele fica em `casa:engenharia:rascunho:v1`. O dossiê desse modo traz `mode=draft` e `project=null`. Ao abrir uma obra, use **Ver rascunho local** ou **Copiar para etapas vazias**. A cópia é explícita, preserva o original e ignora as etapas já registradas na obra. Os dados de projeto, as estimativas automáticas e a consulta regional de fornecedores dependem da API.
+
 - Em **Plano da etapa**, confira as entregas, registre responsáveis, prazos e decisões. Os dados do terreno, planta, quantitativos, orçamento, cronograma e verificações vêm do projeto salvo, mesmo quando o painel mantém uma simulação aberta. A revisão de uma entrega é separada da execução física do cronograma.
 - Em **Recursos**, registre uma necessidade ou use **Cotar** para copiar um quantitativo preliminar. Informe fornecedor, data, quantidade, unidade, preço e frete. Uma proposta usa quantidade × preço unitário mais o frete informado. Registros sem quantidade ou preço permanecem a cotar. Preços e fornecedores do catálogo são referências experimentais. Não há compra nem envio de pedidos.
 - Em **Acervo CBCS**, pesquise os títulos, técnicas e fichas da biblioteca pública. Vincule fontes à etapa. O [guia local](http://127.0.0.1:8765/) permite procurar nas falas completas e devolver uma referência em `/engenharia#video/ID/SEGUNDO`, `#tecnica/T01` ou `#ficha/F01`. A inclusão exige escolha explícita. O site não consulta o SQLite local.

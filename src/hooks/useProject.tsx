@@ -55,7 +55,8 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       setError(null);
     } catch (e: any) {
       setError(e.message);
-      if (e.status === 404) storeId(null);
+      // A gateway can return its own 404 during an outage. Keep the local project link in that case.
+      if (e.status === 404 && e.message === 'project not found: ' + id) storeId(null);
       setProject(null);
     } finally {
       setLoading(false);

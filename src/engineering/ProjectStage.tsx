@@ -171,7 +171,7 @@ export function ProjectStage({ step, project, log, save }: Props) {
           <label key={item} className="en-check">
             <input
               type="checkbox"
-              disabled={!project}
+
               checked={log.outputs.includes(item)}
               onChange={(e) =>
                 save({
@@ -189,7 +189,7 @@ export function ProjectStage({ step, project, log, save }: Props) {
             <input
               placeholder="Pessoa ou equipe"
               maxLength={120}
-              disabled={!project}
+
               value={log.owner}
               onChange={(e) => save({ owner: e.target.value })}
             />
@@ -198,7 +198,7 @@ export function ProjectStage({ step, project, log, save }: Props) {
             Prazo da revisão
             <input
               type="date"
-              disabled={!project}
+
               value={log.deadline}
               onChange={(e) => save({ deadline: e.target.value })}
             />
@@ -209,7 +209,7 @@ export function ProjectStage({ step, project, log, save }: Props) {
           <textarea
             rows={3}
             maxLength={6000}
-            disabled={!project}
+
             value={log.note}
             onChange={(e) => save({ note: e.target.value })}
             placeholder="Registre hipóteses, documentos, responsáveis e o que ainda precisa de validação."

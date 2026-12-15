@@ -288,24 +288,32 @@ export function sourceInfo(key: string) {
   return stage && name ? { name: id + ' · ' + name, url: localGuide + '#' + key, stage: stage.id } : null;
 }
 
-export function dossier(p: Project, folder: Folder) {
+// A draft can seed blank stages, without overriding a project's reviews or quotations.
+export function draftStages(draft: Folder, saved: Folder): Folder {
+  return Object.fromEntries(stages.filter((s) => !saved[s.id] && draft[s.id]).map((s) => [s.id, draft[s.id]]));
+}
+
+export function dossier(p: Project | null, folder: Folder) {
   return {
     version: 1,
     generatedAt: new Date().toISOString(),
-    project: {
-      id: p.id,
-      name: p.name,
-      city: p.city,
-      state: p.state_code,
-      region: p.region,
-      updated: p.updated_at,
-    },
+    project: p
+      ? {
+          id: p.id,
+          name: p.name,
+          city: p.city,
+          state: p.state_code,
+          region: p.region,
+          updated: p.updated_at,
+        }
+      : null,
+    mode: p ? 'project' : 'draft',
     purpose:
       'Planejamento preliminar. Recursos pesquisados e estimativas do sistema têm escopos separados. Conferir sobreposições antes de contratar.',
     archive: { author: archive.author, reviewed: archive.reviewed },
-    studies: p.studies ?? null,
-    rooms: p.room_schedule?.rooms ?? [],
-    phases: p.phases,
+    studies: p?.studies ?? null,
+    rooms: p?.room_schedule?.rooms ?? [],
+    phases: p?.phases ?? [],
     stages: stages.map((s) => {
       const log = folder[s.id] ?? emptyLog();
       return {

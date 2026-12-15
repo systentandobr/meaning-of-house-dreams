@@ -21,7 +21,16 @@ import {
   Box,
   Files,
 } from 'lucide-react';
-import { dossier, stages, emptyLog, progress, localGuide, sourceInfo, quoteTotal } from '../domain/cbcs/plan';
+import {
+  draftStages,
+  dossier,
+  stages,
+  emptyLog,
+  progress,
+  localGuide,
+  sourceInfo,
+  quoteTotal,
+} from '../domain/cbcs/plan';
 import type { Folder, Log } from '../domain/cbcs/plan';
 import type { Project } from '../domain/project';
 import { useProject } from '../hooks/useProject';
@@ -42,13 +51,17 @@ const tabs = [
 ] as const;
 const path = (id: string, tab = 'plano') => '/engenharia/' + id + '/' + tab;
 const base = '/engenharia';
-function download(project: Project, folder: Folder) {
+const draftKey = 'casa:engenharia:rascunho:v1';
+function readFolder(key: string): Folder {
+  return JSON.parse(localStorage.getItem(key) || '{}') ?? {};
+}
+function download(project: Project | null, folder: Folder) {
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(dossier(project, folder), null, 2)], { type: 'application/json' }),
   );
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'engenharia-' + project.id + '.json';
+  a.download = 'engenharia-' + (project?.id ?? 'rascunho') + '.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -118,7 +131,7 @@ function Overview({ project, folder }: { project: Project | null; folder: Folder
               <p>{s.question}</p>
               <div className="en-line">
                 <span>
-                  {project
+                  {project || folder[s.id]
                     ? reviewed + ' de ' + s.outputs.length + ' entregas'
                     : s.techniques.length + (s.techniques.length === 1 ? ' técnica' : ' técnicas')}{' '}
                   · {s.cards.length} fichas
@@ -180,21 +193,37 @@ function Overview({ project, folder }: { project: Project | null; folder: Folder
   );
 }
 
-function Workspace({ project }: { project: Project | null }) {
+function Workspace({
+  project,
+  work,
+  toggle,
+}: {
+  project: Project | null;
+  work: Project | null;
+  toggle: () => void;
+}) {
   const { stage, tab } = useParams();
   const { hash, pathname } = useLocation();
   const go = useNavigate();
-  const { catalog } = useCatalog();
+  const { catalog, error: catalogError } = useCatalog();
   const isDraft = useAppStore((s) => s.isSimulation);
-  const key = project?.id ? 'casa:engenharia:v1:' + project.id : '';
+  const key = project?.id ? 'casa:engenharia:v1:' + project.id : draftKey;
   const [issue, setIssue] = useState('');
   const [folder, setFolder] = useState<Folder>(() => {
     try {
-      return JSON.parse((key && localStorage.getItem(key)) || '{}') ?? {};
+      return readFolder(key);
     } catch {
       return {};
     }
   });
+  const [draft, setDraft] = useState<Folder>(() => {
+    try {
+      return project ? readFolder(draftKey) : {};
+    } catch {
+      return {};
+    }
+  });
+  const available = draftStages(draft, folder);
   const step = stages.find((s) => s.id === stage);
   const section = tabs.find((t) => t[0] === tab)?.[0] ?? 'plano';
   const idx = step ? stages.indexOf(step) : -1;
@@ -212,9 +241,10 @@ function Workspace({ project }: { project: Project | null }) {
   }, [pathname, step]);
   useEffect(() => {
     function sync(event: StorageEvent) {
-      if (key && event.key === key) {
+      if (event.key === key || event.key === draftKey) {
         try {
-          setFolder(JSON.parse(event.newValue || '{}') ?? {});
+          const update = event.key === key ? setFolder : setDraft;
+          update(JSON.parse(event.newValue || '{}') ?? {});
         } catch {
           setIssue('Recarregue a página para verificar os dados deste navegador.');
         }
@@ -234,8 +264,20 @@ function Workspace({ project }: { project: Project | null }) {
       setIssue('O navegador não salvou as alterações. Exporte o dossiê antes de sair.');
     }
   }
+  function copyDraft() {
+    if (!project) return;
+    try {
+      const current = { ...folder, ...readFolder(key) };
+      const updated = { ...current, ...draftStages(readFolder(draftKey), current) };
+      localStorage.setItem(key, JSON.stringify(updated));
+      setFolder(updated);
+      setIssue('');
+    } catch {
+      setIssue('Não foi possível copiar o rascunho. Exporte o dossiê antes de sair.');
+    }
+  }
   function attach() {
-    if (!ref || !project) return;
+    if (!ref) return;
     const sources = folder[target]?.sources ?? [];
     save({ sources: [...new Set([...sources, incoming])] }, target);
     go(path(target, 'acervo'), { replace: true });
@@ -251,14 +293,12 @@ function Workspace({ project }: { project: Project | null }) {
           <div className="en-tools">
             <Link to="/">
               <ArrowLeft />
-              {project ? 'Painel' : 'Início'}
+              {work ? 'Painel' : 'Início'}
             </Link>
-            {project && (
-              <button className="en-btn" onClick={() => download(project, folder)}>
-                <Download />
-                Exportar dossiê
-              </button>
-            )}
+            <button className="en-btn" onClick={() => download(project, folder)}>
+              <Download />
+              Exportar dossiê
+            </button>
           </div>
         </div>
       </header>
@@ -276,11 +316,39 @@ function Workspace({ project }: { project: Project | null }) {
           </div>
         ) : (
           <div className="en-project">
-            <span>Modo de estudo · Crie um projeto para usar os dados da obra e salvar revisões.</span>
-            <Link to="/onboarding">
-              Criar projeto <ArrowRight />
-            </Link>
+            <span>Modo de estudo · Rascunho salvo apenas neste navegador</span>
+            {work ? (
+              <button className="en-btn" onClick={toggle}>
+                Voltar à obra <ArrowRight />
+              </button>
+            ) : catalogError ? (
+              <button className="en-btn" onClick={() => window.location.reload()}>
+                Reconectar à obra <ArrowRight />
+              </button>
+            ) : (
+              <Link to="/onboarding">
+                Criar projeto <ArrowRight />
+              </Link>
+            )}
           </div>
+        )}
+        {!project && catalogError && (
+          <p className="en-inset" role="status">
+            Sem conexão com o catálogo. Você pode revisar etapas, registrar cotações e vincular fontes no
+            rascunho. Os dados da obra ficam separados.
+          </p>
+        )}
+        {project && Object.keys(draft).length > 0 && (
+          <section className="en-inset en-line">
+            <button onClick={toggle}>
+              Ver rascunho local <ArrowRight />
+            </button>
+            {Object.keys(available).length > 0 && (
+              <button className="en-btn" onClick={copyDraft}>
+                Copiar para etapas vazias ({Object.keys(available).join(', ')})
+              </button>
+            )}
+          </section>
         )}
         {issue && (
           <p role="alert" className="en-alert">
@@ -303,13 +371,9 @@ function Workspace({ project }: { project: Project | null }) {
                   </option>
                 ))}
               </select>
-              {project ? (
-                <button className="en-btn primary" onClick={attach}>
-                  Vincular à etapa
-                </button>
-              ) : (
-                <Link to={path(target, 'acervo')}>Estudar etapa</Link>
-              )}
+              <button className="en-btn primary" onClick={attach}>
+                Vincular à etapa
+              </button>
               <Link to={pathname}>Dispensar</Link>
             </div>
           </div>
@@ -362,7 +426,7 @@ function Workspace({ project }: { project: Project | null }) {
                 ))}
               </nav>
               {section === 'acervo' ? (
-                <Library key={step.id} step={step} log={log} save={save} active={!!project} />
+                <Library key={step.id} step={step} log={log} save={save} />
               ) : section === 'recursos' ? (
                 <Resources
                   key={step.id}
@@ -405,5 +469,9 @@ function Workspace({ project }: { project: Project | null }) {
 }
 export default function EngineeringPage() {
   const { project } = useProject();
-  return <Workspace key={project?.id ?? 'study'} project={project} />;
+  const [draft, setDraft] = useState(false);
+  const active = draft ? null : project;
+  return (
+    <Workspace key={active?.id ?? 'study'} project={active} work={project} toggle={() => setDraft(!draft)} />
+  );
 }
