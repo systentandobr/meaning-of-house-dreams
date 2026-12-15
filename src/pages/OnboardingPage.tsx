@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ProjectWizard } from '../components/ProjectWizard';
 import { Icon } from '../components/Icon';
 import { useCatalog } from '../hooks/useCatalog';
@@ -118,6 +118,9 @@ export function OnboardingPage() {
             <Icon name="rocket_launch" className="text-[20px]" />
             Criar Projeto dos Sonhos
           </motion.button>
+          <Link className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full border border-outline-variant text-primary font-semibold" to="/engenharia">
+            <Icon name="architecture" /> Plano de engenharia CBCS
+          </Link>
         </motion.div>
 
         <motion.p

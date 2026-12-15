@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Link, useLocation as useRoute } from 'react-router-dom';
+import { ArrowRight, DraftingCompass } from 'lucide-react';
+import { exportMarkdownPlan } from '../lib/exportPlan';
 import { TopBar } from '../components/TopBar';
 import { HeroOverview } from '../components/HeroOverview';
 import { MaterialCatalog } from '../components/MaterialCatalog';
@@ -26,7 +29,16 @@ export function DashboardPage() {
   const { region, setRegion, draftProject } = useAppStore();
   const [wizardOpen, setWizardOpen] = useState(false);
 
-  const currentProject = (draftProject ?? project)!;
+  const {hash} = useRoute();
+  const currentProject = (draftProject?.id === project?.id ? draftProject ?? project : project)!;
+  useEffect(() => {
+    if (!hash || !catalog || catalogLoading || projectLoading) return;
+    const frame=requestAnimationFrame(()=>{
+      const node=document.getElementById(hash.slice(1));
+      if(node) window.scrollTo(0, node.getBoundingClientRect().top+window.scrollY-94);
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[hash,catalog,catalogLoading,projectLoading]);
 
   useEffect(() => {
     if (project) {
@@ -72,9 +84,14 @@ export function DashboardPage() {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ fontFamily: 'Manrope, sans-serif' }}>
-      <TopBar project={project} onNewProject={() => setWizardOpen(true)} onExport={() => {}} />
+      <TopBar project={project} onNewProject={() => setWizardOpen(true)} onExport={() => exportMarkdownPlan({project:currentProject,materials:catalog.materials})} />
 
       <main className="flex-1 w-full max-w-content-max-width mx-auto px-gutter-desktop py-space-xl space-y-space-2xl">
+        <Link to="/engenharia" className="flex items-center gap-4 rounded-2xl px-5 py-4 bg-[#f6eee3] border border-[#e5d8c8] text-[#803e26] hover:bg-[#f2e6d8]">
+          <DraftingCompass size={28} className="shrink-0"/>
+          <div className="flex-1"><strong>Plano de engenharia</strong><p className="text-sm">8 etapas da obra · Recursos, cotações e acervo CBCS</p></div>
+          <ArrowRight size={20} className="shrink-0"/>
+        </Link>
         <HeroOverview project={currentProject} regions={catalog.regions} />
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-space-xl items-start">

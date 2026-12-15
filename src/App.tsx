@@ -3,6 +3,9 @@ import { ProjectProvider, useProject } from './hooks/useProject';
 import { DashboardPage } from './pages/DashboardPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 
+import { lazy, Suspense } from 'react';
+const EngineeringPage = lazy(() => import('./pages/EngineeringPage'));
+
 function AppRoutes() {
   const { project, loading } = useProject();
 
@@ -20,13 +23,15 @@ function AppRoutes() {
   return (
     <Routes>
       <Route
-        path="/"
-        element={project ? <DashboardPage /> : <Navigate to="/onboarding" replace />}
+        path="/engenharia/:stage?/:tab?"
+        element={
+          <Suspense fallback={<p>Carregando plano de engenharia…</p>}>
+            <EngineeringPage />
+          </Suspense>
+        }
       />
-      <Route
-        path="/onboarding"
-        element={project ? <Navigate to="/" replace /> : <OnboardingPage />}
-      />
+      <Route path="/" element={project ? <DashboardPage /> : <Navigate to="/onboarding" replace />} />
+      <Route path="/onboarding" element={project ? <Navigate to="/" replace /> : <OnboardingPage />} />
     </Routes>
   );
 }

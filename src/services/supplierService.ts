@@ -13,12 +13,13 @@ class SupplierServiceImpl implements SupplierRepository {
     educational_only: boolean;
     source: string;
   }> {
+    const {query, ...filters} = req;
     return getJson<{
       suppliers: Supplier[];
       query: SearchSuppliersRequest;
       educational_only: boolean;
       source: string;
-    }>(API_ENDPOINTS.suppliersSearch, req as Record<string, string | undefined>);
+    }>(API_ENDPOINTS.suppliersSearch, { ...filters, q: query });
   }
 }
 

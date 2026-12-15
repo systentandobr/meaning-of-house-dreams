@@ -55,7 +55,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
       setError(null);
     } catch (e: any) {
       setError(e.message);
-      storeId(null);
+      if (e.status === 404) storeId(null);
       setProject(null);
     } finally {
       setLoading(false);
@@ -67,19 +67,8 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     if (id) {
       loadById(id);
     } else {
-      projectService
-        .list()
-        .then((projects) => {
-          if (projects.length > 0) {
-            const first = projects[projects.length - 1];
-            storeId(first.id);
-            setProject(first);
-          }
-        })
-        .catch(() => {
-          /* backend unavailable; onboarding will handle */
-        })
-        .finally(() => setLoading(false));
+      // A new browser has no project context. Do not adopt the last global record.
+      setLoading(false);
     }
   }, [loadById]);
 
