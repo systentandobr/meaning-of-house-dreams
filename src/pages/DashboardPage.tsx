@@ -65,7 +65,7 @@ export function DashboardPage() {
         className="min-h-screen flex items-center justify-center"
         style={{ color: '#ba1a1a', fontFamily: 'Manrope, sans-serif' }}
       >
-        <p>Erro: {catalogError}</p>
+        <Link to="/casa">Catálogo indisponível · Abrir maquetes e plantas locais</Link>
       </div>
     );
   }
@@ -87,6 +87,7 @@ export function DashboardPage() {
       <TopBar project={project} onNewProject={() => setWizardOpen(true)} onExport={() => exportMarkdownPlan({project:currentProject,materials:catalog.materials})} />
 
       <main className="flex-1 w-full max-w-content-max-width mx-auto px-gutter-desktop py-space-xl space-y-space-2xl">
+        <Link to="/casa" className="flex items-center gap-4 p-4 rounded-xl bg-[#465c42] text-white"><DraftingCompass/> Maquetes, plantas e comparação de terrenos <ArrowRight/></Link>
         <Link to="/engenharia" className="flex items-center gap-4 rounded-2xl px-5 py-4 bg-[#f6eee3] border border-[#e5d8c8] text-[#803e26] hover:bg-[#f2e6d8]">
           <DraftingCompass size={28} className="shrink-0"/>
           <div className="flex-1"><strong>Plano de engenharia</strong><p className="text-sm">8 etapas da obra · Recursos, cotações e acervo CBCS</p></div>

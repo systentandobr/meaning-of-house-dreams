@@ -4,6 +4,12 @@ import { DashboardPage } from './pages/DashboardPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 
 import { lazy, Suspense } from 'react';
+const Studio = lazy(() => import('./studio/Studio'));
+const studio = (
+  <Suspense fallback={<p>Abrindo a maquete…</p>}>
+    <Studio />
+  </Suspense>
+);
 const EngineeringPage = lazy(() => import('./pages/EngineeringPage'));
 
 function AppRoutes() {
@@ -30,7 +36,8 @@ function AppRoutes() {
           </Suspense>
         }
       />
-      <Route path="/" element={project ? <DashboardPage /> : <Navigate to="/onboarding" replace />} />
+      <Route path="/" element={project ? <DashboardPage /> : studio} />
+      <Route path="/casa/:tab?" element={studio} />
       <Route path="/onboarding" element={project ? <Navigate to="/" replace /> : <OnboardingPage />} />
     </Routes>
   );

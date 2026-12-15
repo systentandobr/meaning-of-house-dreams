@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import '../engineering/engineering.css';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { ProjectWizard } from '../components/ProjectWizard';
@@ -55,6 +56,7 @@ export function OnboardingPage() {
     return result;
   }
 
+  if(!catalogLoading&&!catalog)return <div className="eng"><main className="en-wrap" style={{paddingTop:52}}><h1>Desenhe sua casa</h1><p>O cadastro conectado está indisponível. Crie o projeto neste navegador e explore os modelos com planta e maquete.</p><Link className="en-btn primary" to="/casa">Abrir desenhos e criar projeto</Link></main></div>
   if (catalogLoading) {
     return (
       <div

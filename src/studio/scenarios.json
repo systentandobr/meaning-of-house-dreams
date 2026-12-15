@@ -1,0 +1,909 @@
+[
+  {
+    "id": "8x50-6",
+    "revision": "00",
+    "width": 8,
+    "depth": 50,
+    "n": 6,
+    "ground": [
+      {
+        "id": "A01",
+        "x": 1.8,
+        "y": 10.0,
+        "w": 4.6,
+        "d": 5.5,
+        "kind": "studio"
+      },
+      {
+        "id": "A02",
+        "x": 1.8,
+        "y": 15.5,
+        "w": 4.6,
+        "d": 5.5,
+        "kind": "studio"
+      },
+      {
+        "id": "A03",
+        "x": 1.8,
+        "y": 21.0,
+        "w": 4.6,
+        "d": 5.5,
+        "kind": "studio"
+      },
+      {
+        "id": "A04",
+        "x": 1.8,
+        "y": 26.5,
+        "w": 4.6,
+        "d": 5.5,
+        "kind": "studio"
+      },
+      {
+        "id": "A05",
+        "x": 1.8,
+        "y": 32.0,
+        "w": 4.6,
+        "d": 5.5,
+        "kind": "studio"
+      },
+      {
+        "id": "A06",
+        "x": 1.8,
+        "y": 37.5,
+        "w": 4.6,
+        "d": 5.5,
+        "kind": "studio"
+      },
+      {
+        "id": "apoio",
+        "x": 1.8,
+        "y": 43,
+        "w": 4.6,
+        "d": 1.6,
+        "kind": "service"
+      }
+    ],
+    "upper": [],
+    "g0": [],
+    "g1": [],
+    "closed": 159.16,
+    "parking": 2
+  },
+  {
+    "id": "10x35-terreo",
+    "revision": "00",
+    "width": 10,
+    "depth": 35,
+    "n": 6,
+    "ground": [
+      {
+        "id": "A01",
+        "kind": "special",
+        "x": 3.1,
+        "y": 7.9,
+        "w": 5.2,
+        "d": 4.6
+      },
+      {
+        "id": "A02",
+        "kind": "studio",
+        "x": 3.1,
+        "y": 12.5,
+        "w": 5.2,
+        "d": 3.9
+      },
+      {
+        "id": "A03",
+        "kind": "studio",
+        "x": 3.1,
+        "y": 16.4,
+        "w": 5.2,
+        "d": 3.9
+      },
+      {
+        "id": "A04",
+        "kind": "studio",
+        "x": 3.1,
+        "y": 20.3,
+        "w": 5.2,
+        "d": 3.9
+      },
+      {
+        "id": "A05",
+        "kind": "studio",
+        "x": 3.1,
+        "y": 24.2,
+        "w": 5.2,
+        "d": 3.9
+      },
+      {
+        "id": "A06",
+        "kind": "studio",
+        "x": 3.1,
+        "y": 28.1,
+        "w": 5.2,
+        "d": 3.9
+      },
+      {
+        "id": "recepcao",
+        "kind": "service",
+        "x": 3.1,
+        "y": 5.4,
+        "w": 3.6,
+        "d": 2.5
+      },
+      {
+        "id": "apoio",
+        "kind": "service",
+        "x": 6.7,
+        "y": 5.4,
+        "w": 1.6,
+        "d": 2.5
+      }
+    ],
+    "upper": [],
+    "g0": [],
+    "g1": [],
+    "closed": 138.32,
+    "parking": 2
+  },
+  {
+    "id": "10x35-6",
+    "width": 10,
+    "depth": 35,
+    "n": 6,
+    "closed": 153.0,
+    "ground": [
+      {
+        "id": "A01",
+        "x": 3.1,
+        "y": 15.5,
+        "w": 5,
+        "d": 4.5,
+        "kind": "studio",
+        "label": "A01"
+      },
+      {
+        "id": "A02",
+        "x": 3.1,
+        "y": 20.0,
+        "w": 5,
+        "d": 4.5,
+        "kind": "studio",
+        "label": "A02"
+      },
+      {
+        "id": "A03",
+        "x": 3.1,
+        "y": 24.5,
+        "w": 5,
+        "d": 4.5,
+        "kind": "studio",
+        "label": "A03"
+      },
+      {
+        "id": "recepcao",
+        "x": 3.1,
+        "y": 12.5,
+        "w": 3,
+        "d": 3,
+        "kind": "service",
+        "label": "Recepção / mercado"
+      },
+      {
+        "id": "apoio",
+        "x": 3.1,
+        "y": 29,
+        "w": 3,
+        "d": 3,
+        "kind": "service",
+        "label": "Lavanderia / apoio"
+      }
+    ],
+    "upper": [
+      {
+        "id": "A04",
+        "x": 3.1,
+        "y": 15.5,
+        "w": 5,
+        "d": 4.5,
+        "kind": "studio",
+        "label": "A04"
+      },
+      {
+        "id": "A05",
+        "x": 3.1,
+        "y": 20.0,
+        "w": 5,
+        "d": 4.5,
+        "kind": "studio",
+        "label": "A05"
+      },
+      {
+        "id": "A06",
+        "x": 3.1,
+        "y": 24.5,
+        "w": 5,
+        "d": 4.5,
+        "kind": "studio",
+        "label": "A06"
+      }
+    ],
+    "g0": [
+      {
+        "id": "galeria0",
+        "x": 1.5,
+        "y": 17.3,
+        "w": 1.6,
+        "d": 14.7,
+        "kind": "walk",
+        "label": "Galeria"
+      }
+    ],
+    "g1": [
+      {
+        "id": "galeria1",
+        "x": 1.5,
+        "y": 17.3,
+        "w": 1.6,
+        "d": 11.7,
+        "kind": "walk",
+        "label": "Galeria"
+      }
+    ],
+    "stair": {
+      "id": "escada",
+      "x": 1.5,
+      "y": 12.5,
+      "w": 1.6,
+      "d": 4.8,
+      "kind": "walk",
+      "label": "Escada: reserva"
+    },
+    "revision": "01",
+    "parking": 3
+  },
+  {
+    "id": "10x35-7",
+    "width": 10,
+    "depth": 35,
+    "n": 7,
+    "closed": 168.0,
+    "ground": [
+      {
+        "id": "A01",
+        "x": 3.1,
+        "y": 15.5,
+        "w": 5,
+        "d": 4.5,
+        "kind": "studio",
+        "label": "A01"
+      },
+      {
+        "id": "A02",
+        "x": 3.1,
+        "y": 20.0,
+        "w": 5,
+        "d": 4.5,
+        "kind": "studio",
+        "label": "A02"
+      },
+      {
+        "id": "A03",
+        "x": 3.1,
+        "y": 24.5,
+        "w": 5,
+        "d": 4.5,
+        "kind": "studio",
+        "label": "A03"
+      },
+      {
+        "id": "recepcao",
+        "x": 3.1,
+        "y": 12.5,
+        "w": 3,
+        "d": 3,
+        "kind": "service",
+        "label": "Recepção / mercado"
+      },
+      {
+        "id": "apoio",
+        "x": 3.1,
+        "y": 29,
+        "w": 3,
+        "d": 3,
+        "kind": "service",
+        "label": "Lavanderia / apoio"
+      }
+    ],
+    "upper": [
+      {
+        "id": "A04",
+        "x": 3.1,
+        "y": 15.5,
+        "w": 5,
+        "d": 4.125,
+        "kind": "studio",
+        "label": "A04"
+      },
+      {
+        "id": "A05",
+        "x": 3.1,
+        "y": 19.625,
+        "w": 5,
+        "d": 4.125,
+        "kind": "studio",
+        "label": "A05"
+      },
+      {
+        "id": "A06",
+        "x": 3.1,
+        "y": 23.75,
+        "w": 5,
+        "d": 4.125,
+        "kind": "studio",
+        "label": "A06"
+      },
+      {
+        "id": "A07",
+        "x": 3.1,
+        "y": 27.875,
+        "w": 5,
+        "d": 4.125,
+        "kind": "studio",
+        "label": "A07"
+      }
+    ],
+    "g0": [
+      {
+        "id": "galeria0",
+        "x": 1.5,
+        "y": 17.3,
+        "w": 1.6,
+        "d": 14.7,
+        "kind": "walk",
+        "label": "Galeria"
+      }
+    ],
+    "g1": [
+      {
+        "id": "galeria1",
+        "x": 1.5,
+        "y": 17.3,
+        "w": 1.6,
+        "d": 14.7,
+        "kind": "walk",
+        "label": "Galeria"
+      }
+    ],
+    "stair": {
+      "id": "escada",
+      "x": 1.5,
+      "y": 12.5,
+      "w": 1.6,
+      "d": 4.8,
+      "kind": "walk",
+      "label": "Escada: reserva"
+    },
+    "revision": "01",
+    "parking": 3
+  },
+  {
+    "id": "12x30-6",
+    "width": 12,
+    "depth": 30,
+    "n": 6,
+    "closed": 149.75,
+    "ground": [
+      {
+        "id": "A01",
+        "x": 1,
+        "y": 17,
+        "w": 4.25,
+        "d": 6,
+        "kind": "special",
+        "label": "A01"
+      },
+      {
+        "id": "A02",
+        "x": 6.75,
+        "y": 17,
+        "w": 4.25,
+        "d": 5,
+        "kind": "studio",
+        "label": "A02"
+      },
+      {
+        "id": "A03",
+        "x": 6.75,
+        "y": 22,
+        "w": 4.25,
+        "d": 5,
+        "kind": "studio",
+        "label": "A03"
+      },
+      {
+        "id": "recepcao",
+        "x": 7,
+        "y": 12.5,
+        "w": 3,
+        "d": 3,
+        "kind": "service",
+        "label": "Recepção / mercado"
+      },
+      {
+        "id": "apoio",
+        "x": 1,
+        "y": 24,
+        "w": 3,
+        "d": 3,
+        "kind": "service",
+        "label": "Lavanderia / apoio"
+      }
+    ],
+    "upper": [
+      {
+        "id": "A04",
+        "x": 1,
+        "y": 17,
+        "w": 4.25,
+        "d": 5,
+        "kind": "studio",
+        "label": "A04"
+      },
+      {
+        "id": "A05",
+        "x": 6.75,
+        "y": 17,
+        "w": 4.25,
+        "d": 5,
+        "kind": "studio",
+        "label": "A05"
+      },
+      {
+        "id": "A06",
+        "x": 6.75,
+        "y": 22,
+        "w": 4.25,
+        "d": 5,
+        "kind": "studio",
+        "label": "A06"
+      }
+    ],
+    "g0": [
+      {
+        "id": "galeria0",
+        "x": 5.25,
+        "y": 15.5,
+        "w": 1.5,
+        "d": 11.5,
+        "kind": "walk",
+        "label": "Galeria"
+      }
+    ],
+    "g1": [
+      {
+        "id": "galeria1",
+        "x": 5.25,
+        "y": 12.5,
+        "w": 1.5,
+        "d": 14.5,
+        "kind": "walk",
+        "label": "Galeria"
+      },
+      {
+        "id": "ponte",
+        "x": 4.05,
+        "y": 12.5,
+        "w": 1.2,
+        "d": 1.5,
+        "kind": "walk",
+        "label": "Patamar"
+      }
+    ],
+    "stair": {
+      "id": "escada",
+      "x": 1.25,
+      "y": 12.5,
+      "w": 2.8,
+      "d": 4.5,
+      "kind": "walk",
+      "label": "Escada: reserva"
+    },
+    "revision": "01",
+    "parking": 3
+  },
+  {
+    "id": "12x30-7",
+    "width": 12,
+    "depth": 30,
+    "n": 7,
+    "closed": 171.0,
+    "ground": [
+      {
+        "id": "A01",
+        "x": 1,
+        "y": 17,
+        "w": 4.25,
+        "d": 6,
+        "kind": "special",
+        "label": "A01"
+      },
+      {
+        "id": "A02",
+        "x": 6.75,
+        "y": 17,
+        "w": 4.25,
+        "d": 5,
+        "kind": "studio",
+        "label": "A02"
+      },
+      {
+        "id": "A03",
+        "x": 6.75,
+        "y": 22,
+        "w": 4.25,
+        "d": 5,
+        "kind": "studio",
+        "label": "A03"
+      },
+      {
+        "id": "recepcao",
+        "x": 7,
+        "y": 12.5,
+        "w": 3,
+        "d": 3,
+        "kind": "service",
+        "label": "Recepção / mercado"
+      },
+      {
+        "id": "apoio",
+        "x": 1,
+        "y": 24,
+        "w": 3,
+        "d": 3,
+        "kind": "service",
+        "label": "Lavanderia / apoio"
+      }
+    ],
+    "upper": [
+      {
+        "id": "A04",
+        "x": 1,
+        "y": 17,
+        "w": 4.25,
+        "d": 5,
+        "kind": "studio",
+        "label": "A04"
+      },
+      {
+        "id": "A05",
+        "x": 6.75,
+        "y": 17,
+        "w": 4.25,
+        "d": 5,
+        "kind": "studio",
+        "label": "A05"
+      },
+      {
+        "id": "A06",
+        "x": 6.75,
+        "y": 22,
+        "w": 4.25,
+        "d": 5,
+        "kind": "studio",
+        "label": "A06"
+      },
+      {
+        "id": "A07",
+        "x": 1,
+        "y": 22,
+        "w": 4.25,
+        "d": 5,
+        "kind": "studio",
+        "label": "A07"
+      }
+    ],
+    "g0": [
+      {
+        "id": "galeria0",
+        "x": 5.25,
+        "y": 15.5,
+        "w": 1.5,
+        "d": 11.5,
+        "kind": "walk",
+        "label": "Galeria"
+      }
+    ],
+    "g1": [
+      {
+        "id": "galeria1",
+        "x": 5.25,
+        "y": 12.5,
+        "w": 1.5,
+        "d": 14.5,
+        "kind": "walk",
+        "label": "Galeria"
+      },
+      {
+        "id": "ponte",
+        "x": 4.05,
+        "y": 12.5,
+        "w": 1.2,
+        "d": 1.5,
+        "kind": "walk",
+        "label": "Patamar"
+      }
+    ],
+    "stair": {
+      "id": "escada",
+      "x": 1.25,
+      "y": 12.5,
+      "w": 2.8,
+      "d": 4.5,
+      "kind": "walk",
+      "label": "Escada: reserva"
+    },
+    "revision": "01",
+    "parking": 3
+  },
+  {
+    "id": "12x30-6-ecologico-r02",
+    "width": 12,
+    "depth": 30,
+    "n": 6,
+    "closed": 145.5,
+    "ground": [
+      {
+        "id": "A01",
+        "x": 1.5,
+        "y": 17,
+        "w": 3.75,
+        "d": 6.5,
+        "kind": "special",
+        "label": "A01"
+      },
+      {
+        "id": "A02",
+        "x": 6.75,
+        "y": 17,
+        "w": 3.75,
+        "d": 5.5,
+        "kind": "studio",
+        "label": "A02"
+      },
+      {
+        "id": "A03",
+        "x": 6.75,
+        "y": 22.5,
+        "w": 3.75,
+        "d": 5.5,
+        "kind": "studio",
+        "label": "A03"
+      },
+      {
+        "id": "recepcao",
+        "x": 7,
+        "y": 12.5,
+        "w": 3,
+        "d": 3,
+        "kind": "service",
+        "label": "Recepção / mercado"
+      },
+      {
+        "id": "apoio",
+        "x": 1.5,
+        "y": 25,
+        "w": 3,
+        "d": 3,
+        "kind": "service",
+        "label": "Lavanderia / apoio"
+      }
+    ],
+    "upper": [
+      {
+        "id": "A04",
+        "x": 1.5,
+        "y": 17,
+        "w": 3.75,
+        "d": 5.5,
+        "kind": "studio",
+        "label": "A04"
+      },
+      {
+        "id": "A05",
+        "x": 6.75,
+        "y": 17,
+        "w": 3.75,
+        "d": 5.5,
+        "kind": "studio",
+        "label": "A05"
+      },
+      {
+        "id": "A06",
+        "x": 6.75,
+        "y": 22.5,
+        "w": 3.75,
+        "d": 5.5,
+        "kind": "studio",
+        "label": "A06"
+      }
+    ],
+    "g0": [
+      {
+        "id": "galeria0",
+        "x": 5.25,
+        "y": 15.5,
+        "w": 1.5,
+        "d": 12.5,
+        "kind": "walk",
+        "label": "Galeria"
+      }
+    ],
+    "g1": [
+      {
+        "id": "galeria1",
+        "x": 5.25,
+        "y": 12.5,
+        "w": 1.5,
+        "d": 15.5,
+        "kind": "walk",
+        "label": "Galeria"
+      },
+      {
+        "id": "ponte",
+        "x": 4.05,
+        "y": 12.5,
+        "w": 1.2,
+        "d": 1.5,
+        "kind": "walk",
+        "label": "Patamar"
+      }
+    ],
+    "stair": {
+      "id": "escada",
+      "x": 1.25,
+      "y": 12.5,
+      "w": 2.8,
+      "d": 4.5,
+      "kind": "walk",
+      "label": "Escada: reserva"
+    },
+    "revision": "02",
+    "parking": 3
+  },
+  {
+    "id": "12x30-7-ecologico-r02",
+    "width": 12,
+    "depth": 30,
+    "n": 7,
+    "closed": 166.125,
+    "ground": [
+      {
+        "id": "A01",
+        "x": 1.5,
+        "y": 17,
+        "w": 3.75,
+        "d": 6.5,
+        "kind": "special",
+        "label": "A01"
+      },
+      {
+        "id": "A02",
+        "x": 6.75,
+        "y": 17,
+        "w": 3.75,
+        "d": 5.5,
+        "kind": "studio",
+        "label": "A02"
+      },
+      {
+        "id": "A03",
+        "x": 6.75,
+        "y": 22.5,
+        "w": 3.75,
+        "d": 5.5,
+        "kind": "studio",
+        "label": "A03"
+      },
+      {
+        "id": "recepcao",
+        "x": 7,
+        "y": 12.5,
+        "w": 3,
+        "d": 3,
+        "kind": "service",
+        "label": "Recepção / mercado"
+      },
+      {
+        "id": "apoio",
+        "x": 1.5,
+        "y": 25,
+        "w": 3,
+        "d": 3,
+        "kind": "service",
+        "label": "Lavanderia / apoio"
+      }
+    ],
+    "upper": [
+      {
+        "id": "A04",
+        "x": 1.5,
+        "y": 17,
+        "w": 3.75,
+        "d": 5.5,
+        "kind": "studio",
+        "label": "A04"
+      },
+      {
+        "id": "A05",
+        "x": 6.75,
+        "y": 17,
+        "w": 3.75,
+        "d": 5.5,
+        "kind": "studio",
+        "label": "A05"
+      },
+      {
+        "id": "A06",
+        "x": 6.75,
+        "y": 22.5,
+        "w": 3.75,
+        "d": 5.5,
+        "kind": "studio",
+        "label": "A06"
+      },
+      {
+        "id": "A07",
+        "x": 1.5,
+        "y": 22.5,
+        "w": 3.75,
+        "d": 5.5,
+        "kind": "studio",
+        "label": "A07"
+      }
+    ],
+    "g0": [
+      {
+        "id": "galeria0",
+        "x": 5.25,
+        "y": 15.5,
+        "w": 1.5,
+        "d": 12.5,
+        "kind": "walk",
+        "label": "Galeria"
+      }
+    ],
+    "g1": [
+      {
+        "id": "galeria1",
+        "x": 5.25,
+        "y": 12.5,
+        "w": 1.5,
+        "d": 15.5,
+        "kind": "walk",
+        "label": "Galeria"
+      },
+      {
+        "id": "ponte",
+        "x": 4.05,
+        "y": 12.5,
+        "w": 1.2,
+        "d": 1.5,
+        "kind": "walk",
+        "label": "Patamar"
+      }
+    ],
+    "stair": {
+      "id": "escada",
+      "x": 1.25,
+      "y": 12.5,
+      "w": 2.8,
+      "d": 4.5,
+      "kind": "walk",
+      "label": "Escada: reserva"
+    },
+    "revision": "02",
+    "parking": 3
+  }
+]

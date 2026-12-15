@@ -42,6 +42,9 @@ import { ProjectStage } from '../engineering/ProjectStage';
 import { Resources } from '../engineering/Resources';
 import { brl, count } from '../engineering/format';
 import '../engineering/engineering.css';
+import { useSketches, folderKey } from '../studio/store';
+import { label, site, type Sketch } from '../studio/model';
+import { compute } from '../studio/cost';
 
 const icons = [MapPinned, PencilRuler, HardHat, Layers, Fence, Warehouse, Paintbrush, Home];
 const tabs = [
@@ -55,13 +58,25 @@ const draftKey = 'casa:engenharia:rascunho:v1';
 function readFolder(key: string): Folder {
   return JSON.parse(localStorage.getItem(key) || '{}') ?? {};
 }
-function download(project: Project | null, folder: Folder) {
+function download(project: Project | null, folder: Folder, design?: Sketch) {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify(dossier(project, folder), null, 2)], { type: 'application/json' }),
+    new Blob(
+      [
+        JSON.stringify(
+          {
+            ...dossier(project, folder),
+            ...(design ? { mode: 'local', design, calculation: compute(design) } : {}),
+          },
+          null,
+          2,
+        ),
+      ],
+      { type: 'application/json' },
+    ),
   );
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'engenharia-' + (project?.id ?? 'rascunho') + '.json';
+  a.download = 'engenharia-' + (design?.id ?? project?.id ?? 'rascunho') + '.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -196,10 +211,14 @@ function Overview({ project, folder }: { project: Project | null; folder: Folder
 function Workspace({
   project,
   work,
+  design,
+  local,
   toggle,
 }: {
   project: Project | null;
   work: Project | null;
+  design?: Sketch;
+  local?: Sketch;
   toggle: () => void;
 }) {
   const { stage, tab } = useParams();
@@ -207,7 +226,7 @@ function Workspace({
   const go = useNavigate();
   const { catalog, error: catalogError } = useCatalog();
   const isDraft = useAppStore((s) => s.isSimulation);
-  const key = project?.id ? 'casa:engenharia:v1:' + project.id : draftKey;
+  const key = design ? folderKey(design) : project?.id ? 'casa:engenharia:v1:' + project.id : draftKey;
   const [issue, setIssue] = useState('');
   const [folder, setFolder] = useState<Folder>(() => {
     try {
@@ -218,7 +237,7 @@ function Workspace({
   });
   const [draft, setDraft] = useState<Folder>(() => {
     try {
-      return project ? readFolder(draftKey) : {};
+      return project || design ? readFolder(draftKey) : {};
     } catch {
       return {};
     }
@@ -265,7 +284,7 @@ function Workspace({
     }
   }
   function copyDraft() {
-    if (!project) return;
+    if (!project && !design) return;
     try {
       const current = { ...folder, ...readFolder(key) };
       const updated = { ...current, ...draftStages(readFolder(draftKey), current) };
@@ -291,11 +310,16 @@ function Workspace({
             Casa dos Sonhos
           </Link>
           <div className="en-tools">
+            <Link to="/casa">
+              <Box />
+              Maquete e planta
+            </Link>
+            <Link to="/casa/aulas">Vídeos</Link>
             <Link to="/">
               <ArrowLeft />
               {work ? 'Painel' : 'Início'}
             </Link>
-            <button className="en-btn" onClick={() => download(project, folder)}>
+            <button className="en-btn" onClick={() => download(project, folder, design)}>
               <Download />
               Exportar dossiê
             </button>
@@ -303,7 +327,18 @@ function Workspace({
         </div>
       </header>
       <main className="en-wrap">
-        {project ? (
+        {design ? (
+          <div className="en-project">
+            <span>
+              <Box />
+              {design.name} · {label(site(design))}
+            </span>
+            <div className="en-tools">
+              <Link to="/casa/recursos">Materiais</Link>
+              <Link to="/casa/prazo">Equipe e prazo</Link>
+            </div>
+          </div>
+        ) : project ? (
           <div className="en-project">
             <span>
               <Box />
@@ -317,28 +352,31 @@ function Workspace({
         ) : (
           <div className="en-project">
             <span>Modo de estudo · Rascunho salvo apenas neste navegador</span>
-            {work ? (
+            {work || local ? (
               <button className="en-btn" onClick={toggle}>
                 Voltar à obra <ArrowRight />
               </button>
             ) : catalogError ? (
-              <button className="en-btn" onClick={() => window.location.reload()}>
-                Reconectar à obra <ArrowRight />
-              </button>
+              <div className="en-tools">
+                <Link className="en-btn primary" to="/casa">
+                  Criar minha casa
+                </Link>
+                <button onClick={() => window.location.reload()}>Reconectar à obra</button>
+              </div>
             ) : (
-              <Link to="/onboarding">
+              <Link to="/casa">
                 Criar projeto <ArrowRight />
               </Link>
             )}
           </div>
         )}
-        {!project && catalogError && (
+        {!design && !project && catalogError && (
           <p className="en-inset" role="status">
             Sem conexão com o catálogo. Você pode revisar etapas, registrar cotações e vincular fontes no
             rascunho. Os dados da obra ficam separados.
           </p>
         )}
-        {project && Object.keys(draft).length > 0 && (
+        {(project || design) && Object.keys(draft).length > 0 && (
           <section className="en-inset en-line">
             <button onClick={toggle}>
               Ver rascunho local <ArrowRight />
@@ -470,8 +508,17 @@ function Workspace({
 export default function EngineeringPage() {
   const { project } = useProject();
   const [draft, setDraft] = useState(false);
-  const active = draft ? null : project;
+  const { current } = useSketches();
+  const design = draft ? undefined : current;
+  const active = draft || design ? null : project;
   return (
-    <Workspace key={active?.id ?? 'study'} project={active} work={project} toggle={() => setDraft(!draft)} />
+    <Workspace
+      key={design ? folderKey(design) : (active?.id ?? 'study')}
+      project={active}
+      work={project}
+      design={design}
+      local={current}
+      toggle={() => setDraft(!draft)}
+    />
   );
 }
