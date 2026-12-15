@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Plus, Pencil, X, Search, Truck, ExternalLink } from 'lucide-react';
-import type { Catalog } from '../domain/material';
+import fallback from '../domain/cbcs/materials.json';
+import type { Catalog, Material } from '../domain/material';
 import type { Project } from '../domain/project';
 import type { Supplier } from '../domain/supplier';
 import { supplierService } from '../services/supplierService';
@@ -207,10 +208,11 @@ export function Resources({ step, project, log, catalog, save }: Props) {
   const [q, search] = useState('');
   const [lookup, find] = useState<Partial<Resource> | null>(null);
   const data = stageData(project, step);
-  const matches =
-    catalog?.materials.filter((m) =>
-      q ? contains(m.name + ' ' + m.category, q) : step.categories.includes(m.category),
-    ) ?? [];
+  const materials: (Pick<Material, 'id' | 'name' | 'unit' | 'category'> &
+    Partial<Pick<Material, 'prices_per_region' | 'source_note'>>)[] = catalog?.materials ?? fallback;
+  const matches = materials.filter((m) =>
+    q.trim() ? contains(m.name + ' ' + m.category, q) : step.categories.includes(m.category),
+  );
   const show = (item: Partial<Resource>) => edit({ ...initial, ...item });
   const slot = useRef<HTMLDivElement>(null);
   function suppliers(item: Partial<Resource>) {
@@ -291,17 +293,24 @@ export function Resources({ step, project, log, catalog, save }: Props) {
       ))}
       <section className="en-box">
         <h2>Materiais e fornecedores</h2>
-        <p>
-          Preços de referência {project?.region ? 'para ' + project.region : ''}{' '}
-          {catalog?.unit_prices_reference_date ? ' · ' + catalog.unit_prices_reference_date : ''}. Busque em
-          todo o catálogo ou pesquise um serviço.{' '}
-          {!project && 'A consulta de fornecedores usa a localização de uma obra cadastrada.'}
-        </p>
+        {catalog ? (
+          <p>
+            Catálogo da obra {project?.region ? ' • ' + project.region : ''}
+            {catalog.unit_prices_reference_date ? ' • Referência de ' + catalog.unit_prices_reference_date : ''}
+            . Confirme os preços com o fornecedor.{' '}
+            {!project && 'A busca de fornecedores usa a localização de uma obra cadastrada.'}
+          </p>
+        ) : (
+          <p>
+            Lista local com {fallback.length} materiais do Casa dos Sonhos. Pesquise por nome ou categoria e
+            registre sua cotação. Preços regionais e fornecedores dependem da conexão com a obra.
+          </p>
+        )}
         <form
           className="en-tools"
           onSubmit={(e) => {
             e.preventDefault();
-            if (project && q.trim()) suppliers({ name: q.trim() });
+            if (catalog && project && q.trim()) suppliers({ name: q.trim() });
           }}
         >
           <input
@@ -311,7 +320,7 @@ export function Resources({ step, project, log, catalog, save }: Props) {
             value={q}
             onChange={(e) => search(e.target.value)}
           />
-          <button className="en-btn" disabled={!project || !q.trim()}>
+          <button className="en-btn" disabled={!catalog || !project || !q.trim()}>
             <Search />
             Fornecedores
           </button>
@@ -330,11 +339,13 @@ export function Resources({ step, project, log, catalog, save }: Props) {
             </>
           )}
         </div>
-        {!catalog ? (
-          <p>Catálogo indisponível. Use Novo recurso para registrar uma cotação manualmente.</p>
-        ) : !matches.length ? (
-          <p>{q ? 'Sem correspondência no catálogo.' : 'Digite um termo para pesquisar outros recursos.'}</p>
-        ) : null}
+        {!matches.length && (
+          <p>
+            {q.trim()
+              ? 'Sem correspondência. Use Novo recurso para cadastrar outro item.'
+              : 'Digite um termo para pesquisar os materiais de outras etapas.'}
+          </p>
+        )}
         {matches.map((m) => {
           const price = m.prices_per_region?.[project?.region ?? ''];
           const item = { name: m.name, materialId: m.id, unit: m.unit };
@@ -357,7 +368,7 @@ export function Resources({ step, project, log, catalog, save }: Props) {
                   <ExternalLink />
                 </a>
                 <button
-                  disabled={!project}
+                  disabled={!catalog || !project}
                   aria-label={'Fornecedores de ' + m.name}
                   onClick={() => suppliers(item)}
                 >

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "tijolo-ecologico",
+    "name": "Tijolo Ecológico de Solo-Cimento",
+    "unit": "unidade",
+    "category": "alvenaria"
+  },
+  {
+    "id": "madeira-tauari-fsc",
+    "name": "Madeira Tauari FSC Certificada",
+    "unit": "m²",
+    "category": "cobertura-revestimento"
+  },
+  {
+    "id": "tinta-mineral-silicato",
+    "name": "Tinta Mineral de Silicato & Cal",
+    "unit": "lata",
+    "category": "revestimento"
+  },
+  {
+    "id": "telhado-verde-modular",
+    "name": "Telhado Verde Modular Extensivo",
+    "unit": "m²",
+    "category": "cobertura-revestimento"
+  },
+  {
+    "id": "esquadria-demolicao-lowe",
+    "name": "Madeira de Demolição & Vidro Low-E",
+    "unit": "m²",
+    "category": "esquadria"
+  },
+  {
+    "id": "argamassa-argila-sisal",
+    "name": "Argamassa de Argila & Fibras Sisal",
+    "unit": "saco",
+    "category": "argamassa"
+  },
+  {
+    "id": "tijolo-ceramico",
+    "name": "Tijolo Cerâmico Baiano (8 furos)",
+    "unit": "unidade",
+    "category": "alvenaria"
+  },
+  {
+    "id": "bloco-concreto",
+    "name": "Bloco de Concreto (14x19x39 cm)",
+    "unit": "unidade",
+    "category": "alvenaria"
+  },
+  {
+    "id": "cimento-cpii",
+    "name": "Cimento Portland Composto CP II (50 kg)",
+    "unit": "saco",
+    "category": "fundacao-estrutura"
+  },
+  {
+    "id": "aco-ca50",
+    "name": "Aço CA-50 para Concreto Armado",
+    "unit": "kg",
+    "category": "fundacao-estrutura"
+  },
+  {
+    "id": "madeira-cedrinho",
+    "name": "Madeira de Cedrinho (m³)",
+    "unit": "m³",
+    "category": "cobertura-revestimento"
+  },
+  {
+    "id": "telha-ceramica",
+    "name": "Telha Cerâmica Francesa",
+    "unit": "m²",
+    "category": "cobertura-revestimento"
+  },
+  {
+    "id": "piso-ceramico",
+    "name": "Piso Cerâmico Branco 45x45 cm",
+    "unit": "m²",
+    "category": "revestimento"
+  },
+  {
+    "id": "tinta-acrilica",
+    "name": "Tinta Acrílica Premium (18 L)",
+    "unit": "lata",
+    "category": "revestimento"
+  },
+  {
+    "id": "areia-fina",
+    "name": "Areia Fina (m³)",
+    "unit": "m³",
+    "category": "agregados"
+  },
+  {
+    "id": "brita-1",
+    "name": "Brita 1 (m³)",
+    "unit": "m³",
+    "category": "agregados"
+  }
+]

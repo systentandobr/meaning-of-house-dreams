@@ -17,6 +17,8 @@ O [mapeamento](src/domain/cbcs/plan.ts) liga as oito etapas de estudo aos pacote
 
 O [recorte público](src/domain/cbcs/archive.json) contém títulos, identificadores, sínteses, exercícios e links temporais. Gere-o a partir da raiz do repositório `imoveis-bi` com `python3 scripts/exportar_cbcs.py ../projects/construcao/casa-dos-sonhos/src/domain/cbcs/archive.json`. Use `--check` para conferir a consistência. Transcrições e notas do guia permanecem fora do frontend.
 
+Sem resposta do catálogo, a busca em **Recursos** usa uma [lista local](src/domain/cbcs/materials.json) com identificador, nome, categoria e unidade. Para atualizar essa lista a partir da versão revisada do backend, execute `node scripts/materials.mjs ../../../backend-monorepo/golang/casa-dos-sonhos/data/materials.json` na raiz deste frontend. O arquivo não inclui preços nem fornecedores.
+
 Rode `pnpm test`, `pnpm run build` e `pnpm run audit:security`. No desenvolvimento, use a API local do Casa dos Sonhos na porta 8889 e `pnpm dev`. O [gateway](Caddyfile) de produção usa `/gateway`. Veja [Railway](RAILWAY.md).
 
 ## Referência do template
