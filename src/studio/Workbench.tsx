@@ -147,7 +147,7 @@ export function Workbench({ a, set, tab, open }: { tab: string; open: (id: strin
                   <td>{r.s.upper.length ? 2 : 1}</td>
                   <td>{fmt(r.s.closed)}</td>
                   <td>{fmt(r.items[5].quantity!)}</td>
-                  <td>{fmt(r.items[10].quantity!)}</td>
+                  <td>{fmt(r.coveredArea)}</td>
                   <td>{r.days}</td>
                   <td>{r.peak}</td>
                   <td>{money(r.partial)}</td>
@@ -361,8 +361,8 @@ export function Workbench({ a, set, tab, open }: { tab: string; open: (id: strin
       {amount}
       <p>
         Estimativa preliminar · {fmt(s.closed)} m² fechados e {fmt(circulation(s))} m² de circulação
-        contabilizada. {m.missing} itens pendentes. Os preços de insumos são compartilhados nas oito
-        alternativas deste estudo.
+        contabilizada. {m.missing} itens pendentes. Os preços de insumos são compartilhados nas alternativas
+        deste estudo.
       </p>
       <details>
         <summary>Ajustar consumo e perdas</summary>

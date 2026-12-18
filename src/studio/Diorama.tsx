@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as T from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { parking } from './model';
+import { parking, inn } from './model';
 import type { Box, Site, Sketch } from './model';
 import { House } from '../engineering/House';
 import { Facade } from '../engineering/Illustrations';
@@ -46,11 +46,12 @@ function build(s: Site, a: Sketch, level: number) {
   box(0, 0, -0.47, W, D, 0.43, '#cbab84');
   box(0, 0, -0.04, W, D, 0.07, '#bcc98e');
   box(-0.08, -0.87, -0.32, W + 0.16, 0.87, 0.32, '#ddcfbd');
+  const lodge = s.id === inn.id;
   const home = s.id === 'home',
     high = level === 0 ? 1 : 2.72;
   const wall = ['#cb8053', '#ede4cb', '#91a48d'][a.paint];
   function palm(x: number, y: number, h: number) {
-    if (home) {
+    if (home || lodge) {
       const tilt = x > W / 2 ? 0.12 : -0.13;
       const crown = x + tilt * h;
       add('stem', '#916c4c', (crown + x) / 2, y, h / 2, 0.17, 0.17, Math.hypot(h, h * tilt), -Math.atan(tilt));
@@ -107,7 +108,7 @@ function build(s: Site, a: Sketch, level: number) {
     }
   }
   function plant(x: number, y: number, r: number, z = 0) {
-    if (home) {
+    if (home || lodge) {
       for (let i = 0; i < 12; i++) {
         const t = 2.4 * i,
           pitch = 0.39 + 0.4 * (i % 3),
@@ -155,6 +156,14 @@ function build(s: Site, a: Sketch, level: number) {
       const x = j % 2 ? v.x - 0.38 : v.x + v.w + 0.38;
       plant(x, v.y + j * 0.35, 0.68 + 0.29 * (j % 3));
     }
+  } else if (lodge) {
+    palm(11.15, 13.8, 6.25);
+    palm(10.95, 16.15, 7.25);
+    palm(0.72, 11, 4.75);
+    for (let i = 0; i < 11; i++) {
+      plant(10.96, 11 + i * 0.56, 0.85 + (i % 3) * 0.23);
+      plant(0.86, 7 + i * 0.54, 0.52 + (i % 3) * 0.18);
+    }
   } else palm(W - 1.05, 11.7, 5.5);
   if (!home) palm(0.92, D - 2.3, 6.8);
   palm(W - 1, D - 1.1, 4.3);
@@ -166,7 +175,38 @@ function build(s: Site, a: Sketch, level: number) {
       box(r.x + 0.15, r.y + r.d - 0.4, 0.1, r.w - 0.3, 0.22, 0.13, '#8d8b7a');
     }
     const front = s.revision === '00' ? (s.width === 8 ? 10 : 5.4) : 12.5;
-    for (let y = 0.1; y < front - 0.4; y += 0.65) box(0.7, y, 0.1, 1.13, 0.57, 0.06, tile);
+    if (lodge) {
+      for (let k = 0; k < 55; k++) box(9.21, k * 0.2, 0.07, 1.38, 0.19, 0.08, k % 3 === 0 ? oak : '#c99560');
+      for (let k = 0; k < 7; k++) box(4.5, 11.1 + k * 0.2, 0.07, 6.08, 0.19, 0.08, oak);
+      for (let k = 0; k < 6; k++) box(4.52, 12.5 + k * 0.5, 0.07, 2.23, 0.48, 0.08, tile);
+      for (let k = 0; k < 5; k++) box(2.9 + k * 0.47, 23.68, 0.07, 0.44, 1.12, 0.08, tile);
+      if (s.carport && level === -1) {
+        const { x, y, w, d } = s.carport;
+        for (let i = 0; i <= s.parking; i++) {
+          const xx = x + (i * w) / s.parking;
+          for (const yy of [y + 0.22, y + d - 0.33]) box(xx - 0.06, yy, 0.09, 0.12, 0.12, 2.54, cedar);
+          box(xx - 0.06, y, 2.62, 0.12, d, 0.13, cedar);
+        }
+        for (const yy of [y + 0.22, y + d - 0.33]) box(x - 0.09, yy, 2.49, w + 0.18, 0.12, 0.14, cedar);
+        for (let j = 0; j < 26; j++) box(x, y + (j * d) / 26, 2.75, w, 0.115, 0.07, oak);
+        // Translucent canopy over the slats, with an independently priced footprint.
+        add('pane', '#adbaad', x + w / 2, y + d / 2, 2.84, w, d, 0.034);
+      }
+      if (level === -1) {
+        const p = parking(s)[0];
+        const x = p.x + 0.38,
+          y = p.y + 0.32;
+        box(x, y, 0.4, 1.74, 4.04, 0.64, '#f9eed6');
+        box(x + 0.09, y + 0.65, 1.04, 1.56, 2.48, 0.48, '#526663');
+        box(x + 0.08, y + 0.67, 1.52, 1.58, 2.44, 0.1, tile);
+        for (const side of [0, 1.58]) {
+          box(x + side, y + 0.67, 1.04, 0.08, 0.1, 0.5, tile);
+          box(x + (side ? 1.34 : 0.07), y - 0.02, 0.77, 0.33, 0.05, 0.14, '#af4929');
+          for (const dy of [0.82, 3.2])
+            add('stem', '#373833', x + side + 0.08, y + dy, 0.44, 0.65, 0.65, 0.21, Math.PI / 2);
+        }
+      }
+    } else for (let y = 0.1; y < front - 0.4; y += 0.65) box(0.7, y, 0.1, 1.13, 0.57, 0.06, tile);
     if (s.revision === '00') box(1, front, 0.04, s.width === 8 ? 0.77 : 2.08, s.depth - front - 2, 0.06, tile);
   } else {
     const v = s.g0[0];
@@ -261,6 +301,71 @@ function build(s: Site, a: Sketch, level: number) {
     box(x + left - 0.08, y - 0.12, z + 2.38, w - left, 0.18, 0.14, cedar);
     for (const dx of [left - 0.09, right]) box(x + dx, y - 0.09, z, 0.09, 0.1, 2.38, oak);
   }
+  function screen(x: number, y: number, z: number, cols: number, rows: number) {
+    const step = 0.21;
+    box(x, y - 0.04, z, cols * step, 0.045, rows * step, '#724630');
+    for (let k = 0; k <= cols; k++) box(x + k * step, y - 0.12, z, 0.036, 0.1, rows * step, '#e79b65');
+    for (let j = 0; j <= rows; j++) {
+      box(x, y - 0.12, z + j * step, cols * step + 0.035, 0.1, 0.035, '#f3a671');
+      if (j < rows)
+        for (let k = 0; k < cols; k++)
+          add(
+            'cube',
+            '#d58758',
+            x + k * step + 0.12,
+            y - 0.08,
+            z + j * step + 0.12,
+            0.255,
+            0.07,
+            0.035,
+            Math.PI / 4,
+          );
+    }
+  }
+  function canopy(x: number, y: number, z: number, w: number) {
+    box(x - 0.32, y - 0.96, z, w + 0.64, 1.02, 0.09, oak);
+    box(x - 0.35, y - 1, z + 0.09, w + 0.7, 1.04, 0.045, '#80795f');
+    for (let k = 0; k <= 4; k++) box(x - 0.06 + (w * k) / 4, y - 1, z - 0.14, 0.12, 1, 0.15, cedar);
+    for (let k = 0; k < 8; k++) box(x - 0.32, y - 0.94 + k * 0.12, z - 0.015, w + 0.64, 0.017, 0.017, cedar);
+  }
+  function serviceRoom(r: Box, z: number, h: number) {
+    const { x, y, w, d } = r;
+    const lobby = r.id === 'recepcao';
+    const margin = lobby ? 0.3 : 1;
+    for (const xx of [x, x + w - 0.14]) panel(xx, y, z, 0.14, d, h);
+    panel(x, y + d - 0.14, z, w, 0.14, h);
+    for (const xx of [x, x + w - margin]) panel(xx, y, z, margin, 0.14, h);
+    if (h > 2.2) {
+      panel(x + margin, y, z + 2.2, w - 2 * margin, 0.14, h - 2.2);
+      cover(x, y, z + h, w, d);
+      if (lobby) {
+        add('pane', glass, x + w / 2, y + 0.07, z + 1.1, 2.4, 0.045, 2.2);
+        for (const dx of [0.3, 1.12, 1.92, 2.7]) box(x + dx, y, z, 0.045, 0.1, 2.2, dark);
+        canopy(x, y, z + h, w);
+        for (const dx of [0.06, w - 0.16]) box(x + dx, y - 0.78, z - 0.14, 0.11, 0.11, h + 0.05, cedar);
+        box(x + 1.5, y + 0.67, z + 1.98, 0.015, 0.015, 0.78, dark);
+        add('stem', oak, x + 1.5, y + 0.67, z + 1.94, 0.48, 0.48, 0.29);
+        add('stem', '#ca7843', x - 0.24, y - 0.63, z + 0.14, 0.53, 0.53, 0.55, Math.PI);
+        plant(x - 0.24, y - 0.63, 1.1, z + 0.41);
+      } else {
+        for (let k = 0; k < 9; k++) box(x + 1 + k / 9, y, z, 0.1, 0.085, 2.18, cedar);
+        screen(x + 0.16, y, z + 0.87, 3, 5);
+      }
+    }
+    if (lobby) {
+      box(x + 0.37, y + 1.95, z, 2.2, 0.54, 0.93, cedar);
+      for (let k = 0; k < 23; k++) box(x + 0.4 + k * 0.093, y + 1.91, z, 0.04, 0.045, 0.94, oak);
+      box(x + 0.33, y + 1.88, z + 0.93, 2.28, 0.64, 0.074, '#f6deaf');
+      box(x + 2.25, y + 0.39, z, 0.52, 1.06, 0.47, tile);
+    } else {
+      for (const dx of [1.29, 2.09]) {
+        box(x + dx, y + 2.1, z, 0.68, 0.68, 0.87, tile);
+        add('stem', glass, x + dx + 0.34, y + 2.07, z + 0.46, 0.44, 0.44, 0.07, 0, 0, Math.PI / 2);
+      }
+      box(x + 0.19, y + 0.45, z, 0.59, 2.2, 0.91, oak);
+      box(x + 0.16, y + 0.42, z + 0.91, 0.66, 2.26, 0.065, tile);
+    }
+  }
   function bed(x: number, y: number, z: number) {
     box(x, y, z, 1.5, 2, 0.34, cedar);
     box(x, y, z + 0.34, 1.5, 2, 0.21, tile);
@@ -307,6 +412,10 @@ function build(s: Site, a: Sketch, level: number) {
       }
       return;
     }
+    if (lodge && !studio) {
+      serviceRoom(r, z, h);
+      return;
+    }
     const left = W === 12 && x < 6 && studio;
     const outer = left ? x : x + w - 0.14,
       inner = left ? x + w - 0.14 : x;
@@ -322,7 +431,25 @@ function build(s: Site, a: Sketch, level: number) {
       panel(outer, y + t, z + 2.15, 0.14, b, h - 2.15);
       box(outer - (left ? 0.34 : 0), y + t - 0.1, z + 2.2, 0.51, b + 0.2, 0.08, oak);
     }
-    for (const yy of [y, y + d - 0.13]) panel(x + 0.14, yy, z, w - 0.28, 0.13, h);
+    panel(x + 0.14, y + d - 0.13, z, w - 0.28, 0.13, h);
+    if (lodge && ['A04', 'A05'].includes(r.id)) {
+      const gap = (w - b) / 2;
+      panel(x, y, z, gap, 0.14, h);
+      panel(x + w - gap, y, z, gap, 0.14, h);
+      panel(x + gap, y, z, b, 0.14, 0.86);
+      if (h > 2.15) {
+        panel(x + gap, y, z + 2.11, b, 0.14, h - 2.11);
+        box(x + gap, y + 0.04, z + 0.86, b, 0.04, 1.25, glass);
+        for (const dx of [gap, w / 2, w - gap]) box(x + dx, y - 0.025, z + 0.84, 0.045, 0.08, 1.3, dark);
+        for (const dh of [0.83, 2.11]) box(x + gap, y - 0.025, z + dh, b, 0.08, 0.05, dark);
+        const bank = left ? x + 0.09 : x + w - gap + 0.04;
+        screen(bank, y, z + 0.51, Math.max(2, Math.floor((gap - 0.13) / 0.21)), 8);
+        const shutter = left ? x + w - gap + 0.04 : x + 0.04;
+        box(shutter, y - 0.08, z + 0.41, gap - 0.08, 0.08, 1.87, '#774726');
+        for (let j = 0; j < 21; j++) box(shutter, y - 0.1, z + 0.44 + j * 0.087, gap - 0.08, 0.065, 0.052, oak);
+        canopy(x, y, z + h + 0.14, w);
+      }
+    } else panel(x + 0.14, y, z, w - 0.28, 0.13, h);
     const door = (d - 1) * 0.55;
     panel(inner, y, z, 0.14, door, h);
     panel(inner, y + door + 1, z, 0.14, d - door - 1, h);
@@ -387,6 +514,19 @@ function build(s: Site, a: Sketch, level: number) {
         0,
         (flip ? -1 : 1) * Math.atan2(3, d),
       );
+    }
+  }
+  if (lodge && level !== 0) {
+    const path = s.g1[0];
+    const end = path.x + path.w;
+    for (const yy of [path.y, path.y + path.d - 0.05]) {
+      const start = yy === path.y ? s.g1[1].x : path.x;
+      box(start, yy, 4.18, end - start, 0.08, 0.08, cedar);
+      for (let xx = start; xx < end; xx += 0.14) box(xx, yy, 3.24, 0.045, 0.06, 0.95, oak);
+    }
+    for (const yy of [14.4, 16.4]) {
+      add('stem', '#c16a39', path.x + 0.22, yy, 3.48, 0.38, 0.38, 0.43, Math.PI);
+      plant(path.x + 0.22, yy, 0.7, 3.7);
     }
   }
   if (!home && s.upper.length) {
@@ -507,7 +647,12 @@ export default function Diorama({
     controls.maxZoom = 4;
     const draw = () => render.render(world, camera);
     const reset = () => {
-      if (facade) {
+      if (facade && s.id === inn.id) {
+        controls.target.set(-0.18, 2.78, 3.1);
+        camera.position.set(11.3, 4.6, 20.5);
+        controls.minDistance = 3;
+        controls.maxDistance = 66;
+      } else if (facade) {
         const front = s.depth / 2 - s.g0[0].y;
         const width = s.g0[0].w;
         controls.target.set(-width * 0.057, 1.82, front - 0.65);
@@ -528,7 +673,12 @@ export default function Diorama({
       if (!h || !w) return;
       if (camera instanceof T.PerspectiveCamera) {
         camera.aspect = w / h;
-        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.max(0.248, 0.52 / camera.aspect)));
+        camera.fov = T.MathUtils.radToDeg(
+          2 *
+            Math.atan(
+              s.id === inn.id ? Math.max(0.25, 0.49 / camera.aspect) : Math.max(0.248, 0.52 / camera.aspect),
+            ),
+        );
       } else {
         const span = Math.max(
           (s.depth * 1.02 + s.width * 0.51) * 1.05,
@@ -569,7 +719,7 @@ export default function Diorama({
   if (bad)
     return (
       <div className="studio-missing">
-        {s.id === 'home' ? <Facade /> : <House />}
+        {s.id === inn.id ? <Facade lodge /> : s.id === 'home' ? <Facade /> : <House />}
         <p>WebGL indisponível. Abra a planta para ver o modelo selecionado.</p>
       </div>
     );

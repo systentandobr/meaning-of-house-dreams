@@ -7,35 +7,40 @@ import { stages } from '../domain/cbcs/plan';
 const art = 'https://imoveis-bi-web-production.up.railway.app/cbcs/v1/';
 export const modelUrl = '/casa/maquete?modelo=varanda';
 
-export function Facade() {
+export const innUrl = '/casa/maquete?modelo=pousada';
+export function Facade({ lodge = false }: { lodge?: boolean }) {
   const [missing, setMissing] = useState(false);
   return missing ? (
     <House />
   ) : (
     <img
       className="cbcs-facade"
-      src={art + 'casa.webp'}
-      width="2098"
-      height="750"
-      alt="Casa térrea com varanda de madeira, cobogós, tijolos aparentes e coqueiros"
+      src={art + (lodge ? 'pousada-77b079bffa6b.webp' : 'casa.webp')}
+      width={lodge ? 1774 : 2098}
+      height={lodge ? 887 : 750}
+      alt={
+        lodge
+          ? 'Pousada com dois pavimentos, galeria, recepção de vidro e abrigo para três carros'
+          : 'Casa térrea com varanda de madeira, cobogós, tijolos aparentes e coqueiros'
+      }
       referrerPolicy="no-referrer"
       onError={() => setMissing(true)}
     />
   );
 }
 
-export function HouseLink() {
+export function HouseLink({ lodge = false }: { lodge?: boolean }) {
   const { pathname } = useLocation();
   return (
     <Link
       className="cbcs-reference"
-      to={modelUrl}
+      to={lodge ? innUrl : modelUrl}
       state={{ from: pathname }}
-      aria-label="Ver casa com varanda, modelo de referência"
+      aria-label={lodge ? 'Ver pousada de seis quartos' : 'Ver casa com varanda, modelo de referência'}
     >
-      <Facade />
+      <Facade lodge={lodge} />
       <span>
-        Ver casa com varanda <ArrowUpRight />
+        {lodge ? 'Ver pousada de seis quartos' : 'Ver casa com varanda'} <ArrowUpRight />
       </span>
     </Link>
   );

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { area, fmt, parking } from './model';
+import { area, fmt, parking, inn } from './model';
 import type { Box, Site } from './model';
 
 export function Drawing({ s, upper, opening }: { s: Site; upper: boolean; opening: number }) {
@@ -7,7 +7,10 @@ export function Drawing({ s, upper, opening }: { s: Site; upper: boolean; openin
   const floor = upper ? s.upper : s.ground,
     w = s.width,
     d = s.depth;
-  const selected = floor.find((r) => r.id === focus);
+  const lodge = s.id === inn.id;
+  const selectable = lodge && !upper ? [...floor, ...parking(s)] : floor;
+  const name = (r: Box) => (lodge ? (r.kind === 'parking' ? 'Vaga ' + r.id.slice(1) : r.label || r.id) : r.id);
+  const selected = selectable.find((r) => r.id === focus);
   function shape(r: Box) {
     const x = r.y,
       y = w - r.x - r.w,
@@ -24,7 +27,8 @@ export function Drawing({ s, upper, opening }: { s: Site; upper: boolean; openin
           : r.kind === 'bath'
             ? '#a6c4c6'
             : '#fff4dc';
-    const interactive = floor.includes(r);
+    const interactive = selectable.some((item) => item.id === r.id);
+    const picked = selected?.id === r.id;
     const top = w === 12 && r.x < 6;
     return (
       <g
@@ -36,15 +40,61 @@ export function Drawing({ s, upper, opening }: { s: Site; upper: boolean; openin
         }}
       >
         <title>
-          {r.id} · {fmt(h)} × {fmt(l)} m
+          {name(r)} · {fmt(h)} × {fmt(l)} m
         </title>
         <rect
           width={l}
           height={h}
-          fill={selected === r ? '#ffd798' : c}
+          fill={picked ? '#ffd798' : c}
           stroke={walk ? '#ad885b' : '#554e3e'}
           strokeWidth={interactive ? 0.1 : 0.038}
         />
+        {lodge && r.kind === 'parking' && (
+          <g>
+            <rect
+              x={0.2}
+              y={0.21}
+              width={l - 0.4}
+              height={h - 0.42}
+              rx=".28"
+              fill={s.carport ? '#dbc098' : '#fcf8e8'}
+              stroke="#977657"
+              strokeDasharray=".24 .12"
+              strokeWidth=".05"
+            />
+            <text x={l / 2} y={h / 2 - 0.67} textAnchor="middle" fontSize=".32" fill="#5c4029">
+              {s.carport ? 'Coberta' : 'Descoberta'}
+            </text>
+          </g>
+        )}
+        {lodge && r.id === 'recepcao' && (
+          <g>
+            <path d="M0 .3v2.4" stroke="#51888a" strokeWidth=".18" />
+            <rect x="1.97" y=".4" width=".44" height="2.2" fill="#b77748" rx=".08" />
+          </g>
+        )}
+        {lodge && r.id === 'apoio' && (
+          <g>
+            <path d="M0 1v1" stroke={c} strokeWidth=".18" />
+            {[0.22, 1.02].map((d) => (
+              <g key={d}>
+                <rect
+                  x="2.12"
+                  y={d}
+                  width=".66"
+                  height=".69"
+                  fill="#fefae9"
+                  stroke="#756659"
+                  strokeWidth=".03"
+                />
+                <circle cx="2.45" cy={d + 0.34} r=".22" fill="#9fb8b0" />
+              </g>
+            ))}
+          </g>
+        )}
+        {lodge && ['A04', 'A05'].includes(r.id) && (
+          <path d={`M0 ${(h - opening) / 2}v${opening}`} stroke="#558d99" strokeWidth=".17" />
+        )}
         {unit && (
           <>
             <rect
@@ -97,7 +147,7 @@ export function Drawing({ s, upper, opening }: { s: Site; upper: boolean; openin
         <text
           x={l / 2}
           y={h / 2}
-          fontSize={Math.min(0.59, (1.52 * l) / r.id.length)}
+          fontSize={Math.min(0.59, (1.52 * l) / name(r).length)}
           textAnchor="middle"
           fill="#403424"
           fontWeight="bold"
@@ -105,13 +155,15 @@ export function Drawing({ s, upper, opening }: { s: Site; upper: boolean; openin
           stroke={c}
           strokeWidth=".12"
         >
-          {r.label && walk
-            ? r.label.split(':')[0]
-            : r.id === 'recepcao'
-              ? 'Recepção'
-              : r.id === 'apoio'
-                ? 'Apoio'
-                : r.id}
+          {lodge && interactive
+            ? name(r)
+            : r.label && walk
+              ? r.label.split(':')[0]
+              : r.id === 'recepcao'
+                ? 'Recepção'
+                : r.id === 'apoio'
+                  ? 'Apoio'
+                  : r.id}
         </text>
         {interactive && h > 2 && (
           <text x={l / 2} y={h / 2 + 0.63} fontSize=".39" textAnchor="middle" fill="#6f583f">
@@ -140,6 +192,15 @@ export function Drawing({ s, upper, opening }: { s: Site; upper: boolean; openin
         >
           RUA
         </text>
+        {lodge && !upper && (
+          <g>
+            <rect x="0" y="1" width="12.5" height="10" fill="#ede0ca" />
+            <path d="M0 1.95H11.75V6H15.5" stroke="#faf5ea" strokeWidth="1.2" fill="none" />
+            <text x="3" y="6.15" textAnchor="middle" fill="#746248" fontSize=".48">
+              Manobra
+            </text>
+          </g>
+        )}
         {(!upper ? parking(s) : []).map(shape)}
         {[...(upper ? s.g1 : s.g0), ...(s.stair ? [s.stair] : []), ...floor].map(shape)}
         <path
@@ -170,22 +231,22 @@ export function Drawing({ s, upper, opening }: { s: Site; upper: boolean; openin
         </text>
       </svg>
       <div className="floor-list">
-        {floor.map((r) => (
+        {selectable.map((r) => (
           <button key={r.id} aria-pressed={r === selected} onClick={() => choose(r.id)}>
-            {r.id}
+            {name(r)}
           </button>
         ))}
       </div>
       <p>
         {selected
-          ? selected.id +
+          ? name(selected) +
             ' · ' +
             fmt(selected.w) +
             ' × ' +
             fmt(selected.d) +
             ' m · ' +
             fmt(selected.w * selected.d) +
-            ' m² brutos'
+            (selected.kind === 'parking' ? ' m² por vaga' : ' m² brutos')
           : fmt(area(floor)) + ' m² fechados neste piso · Selecione um ambiente'}
       </p>
     </div>

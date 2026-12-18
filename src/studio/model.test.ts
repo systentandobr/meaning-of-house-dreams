@@ -1,5 +1,18 @@
 import { it, describe, expect } from 'vitest';
-import { start, site, sites, base, area, circulation, projection, simulate, workday, walls } from './model';
+import {
+  start,
+  site,
+  sites,
+  base,
+  parking,
+  inn,
+  area,
+  circulation,
+  projection,
+  simulate,
+  workday,
+  walls,
+} from './model';
 import { compute, compare, fit, lots } from './cost';
 import { answer } from './Learn';
 import { folderKey } from './store';
@@ -56,5 +69,43 @@ describe('Mapeamento dos estudos', () => {
     expect(s.ground.filter((r) => r.kind === 'bed')).toHaveLength(1);
     expect(answer(start, 'ventilação e calor').card?.id).toBe('F22');
     expect(answer(start, 'quantos blocos').stage.id).toBe('E05');
+  });
+});
+
+describe('Pousada Brisa', () => {
+  const sketch = { ...start, scenario: inn.id };
+  it('preserva a R02 e mantém o apoio dentro dos 145,5 m²', () => {
+    const layout = site(sketch);
+    expect(sites).toHaveLength(8);
+    expect(compare(sketch)).toHaveLength(9);
+    expect(base.ground.find((r) => r.id === 'apoio')?.label).toBe('Lavanderia / apoio');
+    expect(layout.id).not.toBe(base.id);
+    expect(area(layout.ground)).toBe(83.625);
+    expect(area(layout.upper)).toBe(61.875);
+    expect(area(layout.ground) + area(layout.upper)).toBe(layout.closed);
+    expect(circulation(layout)).toBeCloseTo(56.4);
+    for (const floor of [layout.ground, layout.upper])
+      expect(floor.filter((r) => r.id.startsWith('A'))).toHaveLength(3);
+    expect(layout.ground.filter((r) => r.kind === 'service').map((r) => r.w * r.d)).toEqual([9, 9]);
+    const bays = parking(layout);
+    expect(bays).toHaveLength(3);
+    expect(area(bays)).toBe(37.5);
+    expect(projection(bays)).toBe(area(bays));
+    expect(projection([...bays, ...layout.ground])).toBe(area(bays) + area(layout.ground));
+  });
+  it('mantém preços e horas da garagem separados da edificação', () => {
+    const priced = { ...sketch, prices: { 'Abrigo de veículos': 100 } };
+    const on = compute(priced);
+    const off = compute({ ...priced, coveredParking: false });
+    expect(on.garage).toBe(37.5);
+    expect(off.s.carport).toBeUndefined();
+    expect(on.coveredArea - off.coveredArea).toBeCloseTo(42);
+    expect(on.known).toBeCloseTo(4200);
+    expect(off.known).toBeNull();
+    expect(on.days).toBeGreaterThan(off.days);
+    expect(on.s.closed).toBe(off.s.closed);
+    expect(on.net).toBe(off.net);
+    expect(compare(priced).find((r) => r.s.id === base.id)?.known).toBeNull();
+    expect(on.items.find((r) => r.name === 'Janela principal')?.quantity).toBe(8);
   });
 });

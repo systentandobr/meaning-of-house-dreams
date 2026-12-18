@@ -627,3 +627,57 @@ body:has(.studio-reference[open]) {
     min-height: clamp(480px, 60vh, 620px);
   }
 }
+.inn-program {
+  padding: 14px;
+  background: #f8f4e9;
+  border-radius: 12px;
+  display: grid;
+  gap: 6px;
+}
+.atelier .inn-program h3 {
+  font-size: 15px;
+}
+.atelier .inn-program label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  cursor: pointer;
+  gap: 9px;
+  margin-top: 6px;
+  color: var(--leaf);
+}
+.atelier .inn-program input[type='checkbox'] {
+  appearance: auto;
+  min-width: 18px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--leaf);
+}
+.atelier .studio-reference .studio-pick {
+  flex-wrap: wrap;
+}
+@media (max-width: 590px) {
+  .atelier .studio-reference .studio-pick {
+    gap: 2px;
+  }
+  .atelier .cbcs-reference {
+    padding-top: 14px;
+  }
+}
+@media (max-width: 550px) {
+  .atelier .studio-reference .inn-views {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .studio-reference .inn-views button {
+    grid-column: span 2;
+  }
+  .studio-reference .inn-views button:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .atelier .studio-switch button {
+    padding-inline: 8px;
+  }
+}

@@ -23,13 +23,28 @@ export interface Site {
   g0: Box[];
   g1: Box[];
   stair?: Box;
+  carport?: Box;
 }
 export const sites: Site[] = plans;
 export const base = sites.find((s) => s.width === 12 && s.revision === '02' && s.n === 6)!;
+// This variant shares the measured footprints, never the quotes or notes, of R02.
+export const inn: Site = {
+  ...base,
+  id: 'pousada-6',
+  ground: base.ground.map((room) =>
+    room.id === 'apoio'
+      ? { ...room, label: 'Área técnica' }
+      : room.id === 'recepcao'
+        ? { ...room, label: 'Recepção' }
+        : room,
+  ),
+};
+export const models = [...sites, inn];
 export const area = (rs: Box[]) => rs.reduce((t, r) => t + r.w * r.d, 0);
 export const circulation = (s: Site) => area([...s.g0, ...s.g1, ...(s.stair ? [s.stair] : [])]);
 export const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 export function label(s: Site) {
+  if (s.id === inn.id) return 'Pousada · 6 quartos · 12 × 30 m';
   return s.id === 'home'
     ? 'Casa térrea com varanda'
     : s.width + ' × ' + s.depth + ' m · ' + s.n + ' estúdios · R' + s.revision;
@@ -39,7 +54,7 @@ export function parking(s: Site): Box[] {
   return Array.from({ length: s.parking }, (_, i) => ({
     id: 'V' + (i + 1),
     kind: 'parking',
-    x: (s.width - 2.5 * s.parking) / 2 + 2.5 * i,
+    x: (s.id === inn.id ? 1.5 : (s.width - 2.5 * s.parking) / 2) + 2.5 * i,
     y: s.id === '10x35-terreo' ? 0.2 : s.width === 8 ? 5 : 6,
     w: 2.5,
     d: 5,
@@ -47,6 +62,7 @@ export function parking(s: Site): Box[] {
 }
 export const start = {
   scenario: base.id,
+  coveredParking: true,
   city: '',
   brief: '',
   name: 'Vila Brisa',
@@ -94,7 +110,11 @@ export const start = {
 };
 export type Sketch = typeof start;
 export function site(a: Sketch): Site {
-  if (a.scenario !== 'home') return sites.find((s) => s.id === a.scenario) ?? base;
+  if (a.scenario === inn.id && a.coveredParking !== false) {
+    const bays = parking(inn);
+    return { ...inn, carport: { ...bays[0], id: 'garagem', kind: 'carport', w: bays[0].w * bays.length } };
+  }
+  if (a.scenario !== 'home') return models.find((s) => s.id === a.scenario) ?? base;
   const { lot: width, depth, span: w, length: d, deck: v } = a;
   const x = (width - w) / 2,
     y = (depth - d + v) / 2,
@@ -184,9 +204,14 @@ export function simulate(a: Sketch) {
   const openings = home
     ? 3 * 0.8 * 2.1 + 2.4 * 2.2 + 2 * a.opening * 1.25 + 0.75 * 0.5
     : units * (2.2 + 0.8 * 2.1 + 1 * 0.35 + a.opening * 1.25 + 0.75 * 0.5);
+  const lodge = s.id === inn.id;
+  // Two upper front windows, glazed reception and service door, all approximate.
+  const serviceOpenings = lodge ? 2 * a.opening * 1.25 + 2.4 * 2.2 + 1 * 2.2 : 0;
   const totalWall = (edge + (home ? 0 : units * a.dividers)) * a.height;
-  const net = Math.max(0, totalWall - openings);
+  const net = Math.max(0, totalWall - openings - serviceOpenings);
   const roof = projection([...all, ...(home ? s.g0 : [])]);
+  const garage = s.carport ? area([s.carport]) : 0;
+  const roofFactor = 1 + a.roofExtra / 100;
   const waste = 1 + a.loss / 100;
   const item = (stage: string, name: string, quantity: number | null, unit: string, rule: string) => {
     const fixed = quantity === null && unit !== 'kg';
@@ -230,13 +255,19 @@ export function simulate(a: Sketch) {
       'kg',
       'Confirmar consumo por m² com fornecedor',
     ),
-    item('E05', 'Janela principal', home ? 2 : units, 'un', fmt(a.opening) + ' × 1,25 m por vão, hipótese'),
+    item(
+      'E05',
+      'Janela principal',
+      home ? 2 : units + (lodge ? 2 : 0),
+      'un',
+      fmt(a.opening) + ' × 1,25 m por vão, hipótese',
+    ),
     item('E05', 'Banheiro com instalações', units, 'kit', 'Um por unidade, sem dimensionar redes'),
     item('E05', 'Cozinha compacta', units, 'kit', 'Uma por unidade'),
     item(
       'E06',
       'Cobertura',
-      roof * (1 + a.roofExtra / 100),
+      roof * roofFactor,
       'm²',
       'Projeção sem duplicar pisos × acréscimo. Galerias e escadas externas excluídas',
     ),
@@ -250,6 +281,43 @@ export function simulate(a: Sketch) {
     ),
     item('E08', 'Vistorias e entrega', units, 'un', 'Uma verificação por unidade, além das áreas comuns'),
   ];
+  if (lodge) {
+    items.push(
+      item('E05', 'Fachada envidraçada da recepção', 2.4 * 2.2, 'm²', 'Vão de 2,40 × 2,20 m, incluindo acesso'),
+      item(
+        'E07',
+        'Balcão e mobiliário da recepção',
+        null,
+        'conjunto',
+        'Recepção de 9 m² já incluída no piso interno',
+      ),
+      item(
+        'E05',
+        'Lavanderia e área técnica',
+        null,
+        'conjunto',
+        'Redes, porta e equipamentos do apoio de 9 m², sem repetir a construção',
+      ),
+      item(
+        'E06',
+        'Brises, cobogós e guarda-corpos',
+        null,
+        'conjunto',
+        'Detalhamento a definir. Descontar substituições na vedação ao orçar',
+      ),
+    );
+    if (garage)
+      items.push(
+        item(
+          'E06',
+          'Abrigo de veículos',
+          garage * roofFactor,
+          'm²',
+          'Três vagas × 2,50 × 5 m e acréscimo de cobertura. Cotar estrutura e telhado, sem duplicar mão de obra',
+        ),
+      );
+  }
+  const coveredArea = (roof + garage) * roofFactor;
   let days = 0;
   const jobs = a.jobs.map((j, i) => {
     const scale = [
@@ -258,7 +326,7 @@ export function simulate(a: Sketch) {
       1,
       (s.closed + circulation(s)) / 201.9,
       net / 300,
-      roof / 100,
+      (roof + garage) / 100,
       s.closed / 145.5,
       units / 6,
     ][i];
@@ -280,7 +348,23 @@ export function simulate(a: Sketch) {
   const done = jobs.reduce((n, r) => n + r.done * r.effort, 0) / total;
   const peak = Math.max(...jobs.map((r) => r.team));
   const end = workday(a.startDate, days);
-  return { s, items, jobs, days, done, peak, end, total, edge, openings, net, roof, totalWall };
+  return {
+    s,
+    items,
+    jobs,
+    days,
+    done,
+    peak,
+    end,
+    total,
+    edge,
+    openings: openings + serviceOpenings,
+    net,
+    roof,
+    garage,
+    coveredArea,
+    totalWall,
+  };
 }
 export function workday(start: string, days: number) {
   if (!start || days < 1) return '';

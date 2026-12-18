@@ -18,7 +18,7 @@ import {
   MessagesSquare,
   X,
 } from 'lucide-react';
-import { site, sites, start, circulation, fmt, label } from './model';
+import { site, sites, base, inn, models, start, circulation, fmt, label } from './model';
 import type { Sketch } from './model';
 import { folderKey, saveSketch, selectSketch, useSketches } from './store';
 import { Drawing } from './Drawing';
@@ -27,7 +27,7 @@ import { compare, compute } from './cost';
 import { useProject } from '../hooks/useProject';
 import { dossier } from '../domain/cbcs/plan';
 import { Learn } from './Learn';
-import { Facade, HouseLink, ConstructionPath } from '../engineering/Illustrations';
+import { Facade, HouseLink, ConstructionPath, innUrl, modelUrl } from '../engineering/Illustrations';
 import '../engineering/engineering.css';
 import './studio.css';
 
@@ -51,8 +51,20 @@ function preview(): Sketch {
 }
 // Opening the reference never selects a scenario or writes to an existing project.
 const veranda = { ...start, scenario: 'home', name: 'Casa com varanda' };
-const verandaSite = site(veranda);
-function ModelStudy({ close, create }: { close: () => void; create: () => void }) {
+const pousada = {
+  ...start,
+  scenario: inn.id,
+  name: 'Pousada Brisa',
+  brief:
+    'Seis estúdios com banheiro e cozinha, três por andar. Recepção envidraçada na chegada, galeria central, três vagas e área técnica para lavanderia e manutenção. Estudar sombreamento, ventos e privacidade no terreno escolhido.',
+};
+function ModelStudy({ lodge, close, create }: { lodge: boolean; close: () => void; create: () => void }) {
+  const sketch = lodge ? pousada : veranda;
+  const layout = useMemo(() => site(sketch), [sketch]);
+  const title = lodge ? 'Pousada Brisa' : 'Casa térrea com varanda';
+  const views = lodge
+    ? ['Ilustração', 'Fachada 3D', 'Conjunto', 'Térreo', 'Superior']
+    : ['Ilustração', 'Fachada 3D', 'Planta'];
   const ref = useRef<HTMLDialogElement>(null);
   const [view, show] = useState('Ilustração');
   useEffect(() => {
@@ -63,13 +75,20 @@ function ModelStudy({ close, create }: { close: () => void; create: () => void }
   return (
     <dialog ref={ref} className="studio-reference" aria-labelledby="reference-title" onCancel={close}>
       <div className="en-line">
-        <h2 id="reference-title">Casa térrea com varanda</h2>
+        <div>
+          {lodge && <small>Estudo de hospedagem · 12 × 30 m</small>}
+          <h2 id="reference-title">{title}</h2>
+        </div>
         <button className="en-btn" aria-label="Fechar modelo" onClick={close}>
           <X />
         </button>
       </div>
-      <div className="studio-pick" role="group" aria-label="Vistas da casa com varanda">
-        {['Ilustração', 'Fachada 3D', 'Planta'].map((name) => (
+      <div
+        className={lodge ? 'studio-pick inn-views' : 'studio-pick'}
+        role="group"
+        aria-label={'Vistas · ' + title}
+      >
+        {views.map((name) => (
           <button key={name} aria-pressed={view === name} onClick={() => show(name)}>
             {name}
           </button>
@@ -77,23 +96,35 @@ function ModelStudy({ close, create }: { close: () => void; create: () => void }
       </div>
       <div className="atelier-figure">
         {view === 'Ilustração' ? (
-          <Facade />
-        ) : view === 'Planta' ? (
-          <Drawing s={verandaSite} upper={false} opening={veranda.opening} />
+          <Facade lodge={lodge} />
+        ) : ['Planta', 'Térreo', 'Superior'].includes(view) ? (
+          <Drawing key={view} s={layout} upper={view === 'Superior'} opening={sketch.opening} />
         ) : (
           <Suspense fallback={<p>Carregando maquete…</p>}>
-            <Diorama s={verandaSite} a={veranda} level={-1} facade />
+            <Diorama s={layout} a={sketch} level={-1} facade={view === 'Fachada 3D'} />
           </Suspense>
         )}
       </div>
       <div className="en-line">
         <div>
-          <p>Madeira, tijolo aparente e cobogós</p>
-          <small>Estudo inspirado na ilustração. As medidas são editáveis.</small>
-          <small>
-            {veranda.beds} quartos · {fmt(verandaSite.closed)} m² fechados · {fmt(circulation(verandaSite))} m²
-            de varanda
-          </small>
+          {lodge ? (
+            <>
+              <p>6 quartos · 3 vagas · {fmt(layout.closed)} m² fechados</p>
+              <small>Três quartos por andar. Recepção e área técnica de 9 m² cada.</small>
+              <small>
+                Perspectiva conceitual. As plantas seguem a revisão 02, com abrigo opcional para os carros.
+              </small>
+            </>
+          ) : (
+            <>
+              <p>Madeira, tijolo aparente e cobogós</p>
+              <small>Estudo inspirado na ilustração. As medidas são editáveis.</small>
+              <small>
+                {sketch.beds} quartos · {fmt(layout.closed)} m² fechados · {fmt(circulation(layout))} m² de
+                varanda
+              </small>
+            </>
+          )}
         </div>
         <button className="en-btn primary" onClick={create}>
           <Plus />
@@ -111,7 +142,8 @@ export default function Studio() {
     { tab = 'maquete' } = useParams();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
-  const reference = params.get('modelo') === 'varanda';
+  const innReference = params.get('modelo') === 'pousada';
+  const reference = innReference || params.get('modelo') === 'varanda';
   const closeReference = () => {
     const next = new URLSearchParams(params);
     next.delete('modelo');
@@ -124,8 +156,13 @@ export default function Studio() {
   const [facade, face] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
   const a = current ?? sample;
-  const s = useMemo(() => site(a), [a.scenario, a.lot, a.depth, a.span, a.length, a.deck, a.beds]);
+  const s = useMemo(
+    () => site(a),
+    [a.scenario, a.lot, a.depth, a.span, a.length, a.deck, a.beds, a.coveredParking],
+  );
   const home = s.id === 'home';
+  const lodge = s.id === inn.id;
+  const featureInn = lodge || s.id === base.id;
   const handle = (fn: () => void) => {
     try {
       fn();
@@ -166,7 +203,7 @@ export default function Studio() {
       const folder = JSON.parse(localStorage.getItem(key) || '{}');
       const notebooks = a.id
         ? Object.fromEntries(
-            [...sites.map((s) => s.id), 'home'].map((scenario) => [
+            [...models.map((s) => s.id), 'home'].map((scenario) => [
               scenario,
               JSON.parse(localStorage.getItem(folderKey({ ...a, scenario })) || '{}'),
             ]),
@@ -265,14 +302,22 @@ export default function Studio() {
               )}
               <button
                 className="en-btn primary"
-                onClick={() => prepare(current ? { ...start, name: 'Minha casa', scenario: 'home' } : a)}
+                onClick={() =>
+                  prepare(current ? (lodge ? pousada : { ...start, name: 'Minha casa', scenario: 'home' }) : a)
+                }
               >
                 {current ? <Plus /> : <Save />}
                 {current ? 'Novo projeto' : 'Criar meu projeto'}
               </button>
+              {view && (
+                <Link to={showArt && featureInn ? modelUrl : innUrl} state={{ from: location.pathname }}>
+                  {showArt && featureInn ? 'Ver casa com varanda' : 'Ver pousada de seis quartos'}{' '}
+                  <ArrowRight />
+                </Link>
+              )}
             </div>
           </div>
-          {showArt && <HouseLink />}
+          {showArt && <HouseLink lodge={featureInn} />}
         </div>
         {err && (
           <p role="alert" className="en-alert">
@@ -306,10 +351,10 @@ export default function Studio() {
                 <div className="en-line studio-switch">
                   <small>
                     {tab === 'planta' ? 'Implantação' : 'Maquete 3D'} ·{' '}
-                    {home ? 'Residência' : 'Rev. ' + s.revision}
+                    {home ? 'Residência' : lodge ? 'Pousada' : 'Rev. ' + s.revision}
                   </small>
                   <div>
-                    {home && tab === 'maquete' && (
+                    {(home || lodge) && tab === 'maquete' && (
                       <button
                         aria-pressed={levelValue === -1 && facade}
                         onClick={() => {
@@ -327,7 +372,7 @@ export default function Studio() {
                           key={n}
                           aria-pressed={
                             (tab === 'planta' ? Math.max(0, levelValue) : levelValue) === n &&
-                            !(home && n === -1 && facade)
+                            !((home || lodge) && n === -1 && facade)
                           }
                           onClick={() => {
                             floor(n);
@@ -343,7 +388,12 @@ export default function Studio() {
                   <Drawing s={s} upper={levelValue === 1} opening={a.opening} />
                 ) : (
                   <Suspense fallback={<Drawing s={s} upper={false} opening={a.opening} />}>
-                    <Diorama a={a} s={s} level={levelValue} facade={home && facade && levelValue === -1} />
+                    <Diorama
+                      a={a}
+                      s={s}
+                      level={levelValue}
+                      facade={(home || lodge) && facade && levelValue === -1}
+                    />
                   </Suspense>
                 )}
                 <div className="en-line studio-caption">
@@ -367,7 +417,7 @@ export default function Studio() {
                     onChange={(e) => set({ scenario: e.target.value })}
                   >
                     <option value="home">Casa térrea com varanda</option>
-                    {sites.map((t) => (
+                    {models.map((t) => (
                       <option key={t.id} value={t.id}>
                         {label(t)}
                       </option>
@@ -409,6 +459,27 @@ export default function Studio() {
                       </label>
                     ))}
                   </>
+                ) : lodge ? (
+                  <div className="inn-program">
+                    <h3>Seis quartos em dois pisos</h3>
+                    <small>Térreo · A01 a A03 e recepção de 9 m²</small>
+                    <small>Fundos · Área técnica de 9 m² para lavanderia e manutenção</small>
+                    <small>Superior · A04 a A06</small>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={!!s.carport}
+                        onChange={(e) => set({ coveredParking: e.target.checked })}
+                      />
+                      Cobrir as três vagas
+                    </label>
+                    <small>
+                      {s.carport
+                        ? '37,5 m² de abrigo antes do acréscimo. Cotação separada em Materiais.'
+                        : 'Vagas descobertas de 2,50 × 5 m.'}
+                    </small>
+                    <small>Validar manobra, circulação e equipamentos com a equipe técnica.</small>
+                  </div>
                 ) : (
                   <>
                     <div className="studio-pick">
@@ -524,11 +595,13 @@ export default function Studio() {
       </main>
       {reference && (
         <ModelStudy
+          key={innReference ? 'pousada' : 'varanda'}
+          lodge={innReference}
           close={() => (location.state?.from ? nav(-1) : closeReference())}
           create={() => {
             closeReference();
             face(true);
-            prepare(veranda);
+            prepare(innReference ? pousada : veranda);
           }}
         />
       )}
@@ -568,7 +641,7 @@ export default function Studio() {
             Configuração
             <select value={temp.scenario} onChange={(e) => change({ ...temp, scenario: e.target.value })}>
               <option value="home">Casa térrea com varanda</option>
-              {sites.map((t) => (
+              {models.map((t) => (
                 <option key={t.id} value={t.id}>
                   {label(t)}
                 </option>

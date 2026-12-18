@@ -1,4 +1,4 @@
-import { simulate, sites } from './model';
+import { simulate, models } from './model';
 import type { Sketch, Site } from './model';
 
 export const lots = [
@@ -21,7 +21,7 @@ export function compute(a: Sketch) {
 }
 export function compare(a: Sketch) {
   return [
-    ...sites.map((s) => compute({ ...a, scenario: s.id })),
+    ...models.map((s) => compute({ ...a, scenario: s.id })),
     ...(a.scenario === 'home' ? [compute(a)] : []),
   ];
 }
