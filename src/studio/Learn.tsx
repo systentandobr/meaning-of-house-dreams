@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Film, Play, Send, BookOpen } from 'lucide-react';
 import { archive, contains, fold, localGuide, research, stages, titles, watch } from '../domain/cbcs/plan';
+import { StageArt } from '../engineering/Illustrations';
 import { fmt, label, simulate } from './model';
 import type { Sketch } from './model';
 
@@ -231,6 +232,19 @@ export function Learn({ a, chat }: { a: Sketch; chat: boolean }) {
           Transcrições <ArrowUpRight />
         </a>
       </div>
+      {chosen && (
+        <div className="en-line studio-chapter">
+          <StageArt key={chosen.id} id={chosen.id} />
+          <div>
+            <small>
+              Etapa {chosen.id.slice(1)} · {chosen.title}
+            </small>
+            <Link to={'/engenharia/' + chosen.id + '/acervo'}>
+              Ver fichas da etapa <ArrowUpRight />
+            </Link>
+          </div>
+        </div>
+      )}
       {selected && (
         <div className="studio-player">
           <iframe

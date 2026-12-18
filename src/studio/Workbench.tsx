@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Folder } from '../domain/cbcs/plan';
 import { useSketches, folderKey } from './store';
 import { Link } from 'react-router-dom';
+import { StageArt } from '../engineering/Illustrations';
 import { brl } from '../engineering/format';
 import { fmt, label, teamRoles, circulation } from './model';
 import type { Sketch } from './model';
@@ -294,7 +295,10 @@ export function Workbench({ a, set, tab, open }: { tab: string; open: (id: strin
               {m.jobs.map((r, i) => (
                 <tr key={r.id}>
                   <td>
-                    <Link to={'/engenharia/' + r.id + '/plano'}>{r.title}</Link>
+                    <Link className="studio-schedule-link" to={'/engenharia/' + r.id + '/plano'}>
+                      <StageArt id={r.id} />
+                      {r.title}
+                    </Link>
                     <small>{teamRoles[i]}</small>
                   </td>
                   {(['effort', 'team', 'wait'] as const).map((field, k) => (

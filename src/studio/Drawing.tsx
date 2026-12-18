@@ -64,6 +64,25 @@ export function Drawing({ s, upper, opening }: { s: Site; upper: boolean; openin
             <path d={`M${(l - opening) * 0.57} ${top ? h : 0}h${opening}`} stroke="#558d99" strokeWidth=".18" />
           </>
         )}
+        {s.id === 'home' && r.kind === 'living' && (
+          <g>
+            <path d={`M0 ${h * 0.58 - 1.2}v2.4`} stroke="#558d99" strokeWidth=".18" />
+            <path
+              d={`M0 ${h * 0.79 - 0.61}v1.22`}
+              stroke="#a8482a"
+              strokeDasharray=".16 .08"
+              strokeWidth=".22"
+            />
+            <rect x=".45" y=".22" width={l - 0.9} height=".76" rx=".06" fill="#d3b58f" />
+            <rect x=".55" y={h - 1.6} width="2" height="1.1" rx=".17" fill="#c38759" />
+          </g>
+        )}
+        {s.id === 'home' && r.kind === 'bed' && (
+          <g>
+            <rect x={l - 2.28} y={(h - 1.5) / 2} width="2" height="1.5" rx=".07" fill="#bfd0b8" />
+            <rect x={l - 0.7} y={(h - 1.35) / 2} width=".34" height="1.35" rx=".05" fill="#fffaf0" />
+          </g>
+        )}
         {s.id === 'home' && r.kind !== 'living' && r.kind !== 'deck' && (
           <path
             d={`M${l} ${(h - (r.kind === 'bath' ? 0.75 : opening)) / 2}v${r.kind === 'bath' ? 0.75 : opening}`}

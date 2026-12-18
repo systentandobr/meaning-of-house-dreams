@@ -85,7 +85,7 @@
 }
 .eng .en-copy small,
 .eng .en-card small,
-.eng .en-content > small,
+.eng .cbcs-chapter small,
 .eng .task small {
   font:
     700 11px/1.45 'Manrope',
@@ -174,25 +174,18 @@
   margin-right: 6px;
 }
 .eng .en-hero {
-  isolation: isolate;
-  position: relative;
-  background: linear-gradient(112deg, #f6f1e7 38%, #f2ebdb);
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  background: linear-gradient(112deg, #f8f1e3, #fffefa 66%);
   border-radius: 18px;
   overflow: hidden;
   border: 1px solid #eae2d4;
-  padding: clamp(26px, 3.25vw, 48px);
+  padding: clamp(22px, 2.4vw, 36px);
 }
-.eng .en-hero .eng-house {
-  position: absolute;
-  z-index: -1;
-  right: 2%;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 49%;
-  max-height: 96%;
-}
-.eng .en-copy {
-  max-width: 54%;
+.eng .en-copy h1 {
+  font-size: clamp(38px, 3.8vw, 54px);
 }
 .eng .en-copy p {
   font-size: 16px;
@@ -274,7 +267,7 @@
   color: var(--leaf);
 }
 .eng .en-card h3 {
-  margin: 19px 0 8px;
+  margin: 12px 0 8px;
   font-size: 18px;
 }
 .eng .en-card p {
@@ -592,20 +585,10 @@
 }
 @media (max-width: 620px) {
   .eng .en-hero {
-    padding: 23px 21px 40vw;
-  }
-  .eng .en-copy {
-    max-width: none;
+    padding: 20px;
   }
   .eng .en-copy p {
     font-size: 15px;
-  }
-  .eng .en-hero .eng-house {
-    width: 83%;
-    top: auto;
-    bottom: 0;
-    right: 1%;
-    transform: none;
   }
   .eng .en-brand {
     font-size: 19px;
@@ -728,4 +711,141 @@
 }
 .eng .en-stats strong span {
   letter-spacing: 0;
+}
+
+/* The two original plates are shared by the studio and the work plan. */
+.eng .cbcs-reference {
+  display: block;
+  position: relative;
+  min-width: 0;
+  color: var(--leaf);
+  mix-blend-mode: multiply;
+  padding-bottom: 4px;
+}
+.cbcs-facade,
+.cbcs-reference .eng-house {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.eng .cbcs-reference > span {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--leaf);
+  border-bottom: 1px solid #5d72595c;
+}
+.eng .cbcs-reference:hover > span {
+  color: var(--clay);
+  border-color: currentColor;
+}
+.eng .cbcs-stage {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2;
+  width: 100%;
+  mix-blend-mode: multiply;
+}
+.cbcs-stage img {
+  position: absolute;
+  width: 200%;
+  height: 400%;
+  max-width: none;
+}
+.cbcs-stage:is([data-stage='E03'], [data-stage='E04']) {
+  clip-path: inset(5% 0 0);
+}
+.cbcs-stage[data-stage='E05'] {
+  clip-path: inset(3% 1% 0 0);
+}
+.cbcs-stage[data-stage='E06'] {
+  clip-path: inset(3% 0 0);
+}
+.cbcs-stage[data-stage='E07'] {
+  clip-path: inset(0 3% 0 0);
+}
+.cbcs-stage[data-stage='E08'] {
+  clip-path: inset(1% 0 0);
+}
+.en-card .cbcs-stage {
+  max-width: 236px;
+  margin: 6px auto 2px;
+}
+.cbcs-chapter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.eng .cbcs-chapter .cbcs-stage {
+  flex: 0 0 min(30%, 245px);
+}
+.cbcs-path {
+  margin: 36px 0;
+}
+.cbcs-path nav {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  margin-top: 18px;
+  gap: 10px;
+}
+.eng .cbcs-path nav a {
+  justify-content: start;
+  align-items: start;
+  flex-direction: column;
+  padding: 12px;
+  line-height: 1.34;
+  font-size: 13px;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: white;
+}
+.eng .cbcs-path nav a:hover {
+  border-color: #cfad97;
+  color: var(--clay);
+}
+.cbcs-path nav small {
+  color: var(--clay);
+  letter-spacing: 0.08em;
+  font-size: 11px;
+}
+@media (max-width: 1160px) {
+  .cbcs-path nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 780px) {
+  .eng .en-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eng .en-copy p {
+    max-width: none;
+  }
+  .eng .en-hero .cbcs-reference {
+    max-width: 530px;
+  }
+  .eng .cbcs-chapter h1 {
+    font-size: clamp(26px, 6vw, 36px);
+  }
+  .eng .cbcs-reference > span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 580px) {
+  .cbcs-path nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eng .cbcs-chapter {
+    gap: 6px;
+  }
+  .eng .cbcs-chapter small {
+    font-size: 10px;
+  }
 }

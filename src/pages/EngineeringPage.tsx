@@ -36,7 +36,7 @@ import type { Project } from '../domain/project';
 import { useProject } from '../hooks/useProject';
 import { useCatalog } from '../hooks/useCatalog';
 import { useAppStore } from '../store/appStore';
-import { House } from '../engineering/House';
+import { HouseLink, StageArt } from '../engineering/Illustrations';
 import { Library } from '../engineering/Library';
 import { ProjectStage } from '../engineering/ProjectStage';
 import { Resources } from '../engineering/Resources';
@@ -89,7 +89,6 @@ function Overview({ project, folder }: { project: Project | null; folder: Folder
   return (
     <>
       <section className="en-hero">
-        <House />
         <div className="en-copy">
           <small>Casa dos Sonhos · CBCS</small>
           <h1>Plano de engenharia</h1>
@@ -103,6 +102,7 @@ function Overview({ project, folder }: { project: Project | null; folder: Folder
             <ArrowRight />
           </Link>
         </div>
+        <HouseLink />
       </section>
       {project && (
         <section className="en-stats">
@@ -142,6 +142,7 @@ function Overview({ project, folder }: { project: Project | null; folder: Folder
                 <Icon />
                 <small>{reviewed === s.outputs.length ? <CheckCircle2 /> : 'Etapa ' + s.id.slice(1)}</small>
               </div>
+              <StageArt id={s.id} />
               <h3>{s.title}</h3>
               <p>{s.question}</p>
               <div className="en-line">
@@ -453,8 +454,13 @@ function Workspace({
               </select>
             </aside>
             <div className="en-content">
-              <small>Etapa {step.id.slice(1)} de 08</small>
-              <h1>{step.title}</h1>
+              <div className="cbcs-chapter">
+                <div>
+                  <small>Etapa {step.id.slice(1)} de 08</small>
+                  <h1>{step.title}</h1>
+                </div>
+                <StageArt key={step.id} id={step.id} />
+              </div>
               <nav className="en-tabs" aria-label="Conteúdo da etapa">
                 {tabs.map(([id, label, Icon]) => (
                   <Link key={id} to={path(step.id, id)} aria-current={section === id ? 'page' : undefined}>

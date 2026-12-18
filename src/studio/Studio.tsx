@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, useRef, useMemo } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import {
   Leaf,
   Box,
@@ -16,6 +16,7 @@ import {
   Save,
   Plus,
   MessagesSquare,
+  X,
 } from 'lucide-react';
 import { site, sites, start, circulation, fmt, label } from './model';
 import type { Sketch } from './model';
@@ -26,6 +27,7 @@ import { compare, compute } from './cost';
 import { useProject } from '../hooks/useProject';
 import { dossier } from '../domain/cbcs/plan';
 import { Learn } from './Learn';
+import { Facade, HouseLink, ConstructionPath } from '../engineering/Illustrations';
 import '../engineering/engineering.css';
 import './studio.css';
 
@@ -47,15 +49,79 @@ function preview(): Sketch {
     return start;
   }
 }
+// Opening the reference never selects a scenario or writes to an existing project.
+const veranda = { ...start, scenario: 'home', name: 'Casa com varanda' };
+const verandaSite = site(veranda);
+function ModelStudy({ close, create }: { close: () => void; create: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [view, show] = useState('Ilustração');
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog ref={ref} className="studio-reference" aria-labelledby="reference-title" onCancel={close}>
+      <div className="en-line">
+        <h2 id="reference-title">Casa térrea com varanda</h2>
+        <button className="en-btn" aria-label="Fechar modelo" onClick={close}>
+          <X />
+        </button>
+      </div>
+      <div className="studio-pick" role="group" aria-label="Vistas da casa com varanda">
+        {['Ilustração', 'Fachada 3D', 'Planta'].map((name) => (
+          <button key={name} aria-pressed={view === name} onClick={() => show(name)}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="atelier-figure">
+        {view === 'Ilustração' ? (
+          <Facade />
+        ) : view === 'Planta' ? (
+          <Drawing s={verandaSite} upper={false} opening={veranda.opening} />
+        ) : (
+          <Suspense fallback={<p>Carregando maquete…</p>}>
+            <Diorama s={verandaSite} a={veranda} level={-1} facade />
+          </Suspense>
+        )}
+      </div>
+      <div className="en-line">
+        <div>
+          <p>Madeira, tijolo aparente e cobogós</p>
+          <small>Estudo inspirado na ilustração. As medidas são editáveis.</small>
+          <small>
+            {veranda.beds} quartos · {fmt(verandaSite.closed)} m² fechados · {fmt(circulation(verandaSite))} m²
+            de varanda
+          </small>
+        </div>
+        <button className="en-btn primary" onClick={create}>
+          <Plus />
+          Criar projeto com este modelo
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
 export default function Studio() {
   const { projects, current } = useSketches();
   const { project } = useProject();
   const nav = useNavigate(),
     { tab = 'maquete' } = useParams();
+  const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const reference = params.get('modelo') === 'varanda';
+  const closeReference = () => {
+    const next = new URLSearchParams(params);
+    next.delete('modelo');
+    setParams(next, { replace: true });
+  };
   const [sample, edit] = useState(preview);
   const [err, warn] = useState('');
   const [temp, change] = useState<Sketch>(start);
   const [level, floor] = useState(-1);
+  const [facade, face] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
   const a = current ?? sample;
   const s = useMemo(() => site(a), [a.scenario, a.lot, a.depth, a.span, a.length, a.deck, a.beds]);
@@ -124,6 +190,7 @@ export default function Studio() {
     });
   }
   const view = ['planta', 'maquete'].includes(tab);
+  const showArt = tab === 'maquete';
   const levelValue = level === 1 && !s.upper.length ? -1 : level;
   return (
     <div className="eng atelier">
@@ -146,60 +213,66 @@ export default function Studio() {
         </div>
       </header>
       <main className="en-wrap">
-        <div className="en-line studio-title">
-          <div>
-            <small>
-              {current ? 'Meu projeto · salvo neste navegador' : 'Estudo editável · sem terreno escolhido'}
-            </small>
-            <h1>{a.name}</h1>
-            <p>
-              {a.city || 'Local em estudo'} · {home ? 'Casa térrea' : s.n + ' estúdios'} ·{' '}
-              {s.upper.length ? 'Dois pavimentos' : 'Térreo'} · {s.width} × {s.depth} m
-            </p>
-          </div>
-          <div className="en-tools">
-            {projects.length > 0 && (
-              <select
-                aria-label="Meus projetos"
-                value={current?.id ?? ''}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  handle(() => selectSketch(id));
-                  floor(-1);
-                }}
-              >
-                <option value="">Estudo livre</option>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            )}
-            {current && (
-              <>
-                <button className="en-btn" onClick={() => prepare(a)}>
-                  <Copy />
-                  Duplicar
-                </button>
-                <button
-                  onClick={() => {
-                    change(a);
-                    dialog.current?.showModal();
+        <div className={showArt ? 'studio-intro' : undefined}>
+          <div className="en-line studio-title">
+            <div>
+              <small>
+                {current ? 'Meu projeto · salvo neste navegador' : 'Estudo editável · sem terreno escolhido'}
+              </small>
+              <h1>{a.name}</h1>
+              <p>
+                {a.city || 'Local em estudo'} ·{' '}
+                {home
+                  ? 'Casa térrea com varanda'
+                  : s.n + ' estúdios · ' + (s.upper.length ? 'Dois pavimentos' : 'Térreo')}{' '}
+                · {s.width} × {s.depth} m
+              </p>
+            </div>
+            <div className="en-tools">
+              {projects.length > 0 && (
+                <select
+                  aria-label="Meus projetos"
+                  value={current?.id ?? ''}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    handle(() => selectSketch(id));
+                    floor(-1);
                   }}
                 >
-                  Editar
-                </button>
-              </>
-            )}
-            <button
-              className="en-btn primary"
-              onClick={() => prepare(current ? { ...start, name: 'Minha casa', scenario: 'home' } : a)}
-            >
-              {current ? <Plus /> : <Save />}
-              {current ? 'Novo projeto' : 'Criar meu projeto'}
-            </button>
+                  <option value="">Estudo livre</option>
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {current && (
+                <>
+                  <button className="en-btn" onClick={() => prepare(a)}>
+                    <Copy />
+                    Duplicar
+                  </button>
+                  <button
+                    onClick={() => {
+                      change(a);
+                      dialog.current?.showModal();
+                    }}
+                  >
+                    Editar
+                  </button>
+                </>
+              )}
+              <button
+                className="en-btn primary"
+                onClick={() => prepare(current ? { ...start, name: 'Minha casa', scenario: 'home' } : a)}
+              >
+                {current ? <Plus /> : <Save />}
+                {current ? 'Novo projeto' : 'Criar meu projeto'}
+              </button>
+            </div>
           </div>
+          {showArt && <HouseLink />}
         </div>
         {err && (
           <p role="alert" className="en-alert">
@@ -236,13 +309,30 @@ export default function Studio() {
                     {home ? 'Residência' : 'Rev. ' + s.revision}
                   </small>
                   <div>
+                    {home && tab === 'maquete' && (
+                      <button
+                        aria-pressed={levelValue === -1 && facade}
+                        onClick={() => {
+                          floor(-1);
+                          face(true);
+                        }}
+                      >
+                        Fachada
+                      </button>
+                    )}
                     {(tab === 'planta' ? [0, 1] : [-1, 0, 1])
                       .filter((n) => n !== 1 || s.upper.length)
                       .map((n) => (
                         <button
                           key={n}
-                          aria-pressed={(tab === 'planta' ? Math.max(0, levelValue) : levelValue) === n}
-                          onClick={() => floor(n)}
+                          aria-pressed={
+                            (tab === 'planta' ? Math.max(0, levelValue) : levelValue) === n &&
+                            !(home && n === -1 && facade)
+                          }
+                          onClick={() => {
+                            floor(n);
+                            if (n === -1) face(false);
+                          }}
                         >
                           {['Conjunto', 'Térreo', 'Superior'][n + 1]}
                         </button>
@@ -253,7 +343,7 @@ export default function Studio() {
                   <Drawing s={s} upper={levelValue === 1} opening={a.opening} />
                 ) : (
                   <Suspense fallback={<Drawing s={s} upper={false} opening={a.opening} />}>
-                    <Diorama a={a} s={s} level={levelValue} />
+                    <Diorama a={a} s={s} level={levelValue} facade={home && facade && levelValue === -1} />
                   </Suspense>
                 )}
                 <div className="en-line studio-caption">
@@ -404,11 +494,13 @@ export default function Studio() {
               </Link>
             </div>
             <p>
-              ¹ Circulação contabiliza galerias, patamar e projeção da escada uma vez. Caminhos descobertos
-              ficam fora da conta. A maquete interpreta os volumes do estudo. Fachada, mobiliário, escada e
-              aberturas são ilustrativos. Verifique recuos, acessibilidade, estrutura, insolação e ventilação no
-              endereço escolhido.
+              {!home &&
+                '¹ Circulação contabiliza galerias, patamar e projeção da escada uma vez. Caminhos descobertos ficam fora da conta. '}
+              A maquete interpreta os volumes do estudo. Fachada, mobiliário, escada e aberturas são
+              ilustrativos. Verifique recuos, acessibilidade, estrutura, insolação e ventilação no endereço
+              escolhido.
             </p>
+            {showArt && <ConstructionPath />}
           </>
         ) : (
           <section className="en-box studio-content">
@@ -430,6 +522,16 @@ export default function Studio() {
           </a>
         </footer>
       </main>
+      {reference && (
+        <ModelStudy
+          close={() => (location.state?.from ? nav(-1) : closeReference())}
+          create={() => {
+            closeReference();
+            face(true);
+            prepare(veranda);
+          }}
+        />
+      )}
       <dialog ref={dialog} className="studio-dialog">
         <form
           onSubmit={(e) => {

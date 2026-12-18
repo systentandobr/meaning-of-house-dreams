@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { parking } from './model';
 import type { Box, Site, Sketch } from './model';
 import { House } from '../engineering/House';
+import { Facade } from '../engineering/Illustrations';
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 
 const cedar = '#ab6941',
@@ -49,6 +50,41 @@ function build(s: Site, a: Sketch, level: number) {
     high = level === 0 ? 1 : 2.72;
   const wall = ['#cb8053', '#ede4cb', '#91a48d'][a.paint];
   function palm(x: number, y: number, h: number) {
+    if (home) {
+      const tilt = x > W / 2 ? 0.12 : -0.13;
+      const crown = x + tilt * h;
+      add('stem', '#916c4c', (crown + x) / 2, y, h / 2, 0.17, 0.17, Math.hypot(h, h * tilt), -Math.atan(tilt));
+      for (let i = 0; i < 15; i++) {
+        const t = i * 2.399,
+          size = 1.25 + 0.16 * (i % 4);
+        for (let j = 0; j < 9; j++) {
+          const u = (j + 0.5) / 9,
+            k = u * size,
+            rise = 0.57 + (i % 3) * 0.25;
+          const slope = rise - 1.94 * u;
+          const dx = Math.cos(t),
+            dy = Math.sin(t);
+          const mid = h + (rise - 0.97 * u) * k;
+          add('leaf', greens[i % 4], crown + k * dx, y + k * dy, mid, 0.18, 0.04, 0.025, Math.atan(slope), t);
+          const length = 0.13 + Math.sin(u * Math.PI) * 0.23;
+          for (const side of [-1, 1]) {
+            add(
+              'leaf',
+              greens[(i + (j % 2)) % 4],
+              crown + k * dx - side * dy * length * 0.4,
+              y + k * dy + side * dx * length * 0.4,
+              mid - 0.075,
+              length * 0.8,
+              0.086,
+              0.022,
+              -0.44,
+              t + side * 1.02,
+            );
+          }
+        }
+      }
+      return;
+    }
     add('stem', '#946e4a', x, y, h / 2, 0.21, 0.21, h);
     for (let i = 0; i < 13; i++) {
       const t = i * 2.399,
@@ -70,7 +106,27 @@ function build(s: Site, a: Sketch, level: number) {
       }
     }
   }
-  function plant(x: number, y: number, r: number) {
+  function plant(x: number, y: number, r: number, z = 0) {
+    if (home) {
+      for (let i = 0; i < 12; i++) {
+        const t = 2.4 * i,
+          pitch = 0.39 + 0.4 * (i % 3),
+          length = r * (0.76 + 0.12 * (i % 4));
+        add(
+          'leaf',
+          greens[i % 4],
+          x + Math.cos(t) * Math.cos(pitch) * length * 0.56,
+          y + Math.sin(t) * Math.cos(pitch) * length * 0.56,
+          z + length * Math.sin(pitch) * 0.52,
+          length * 0.57,
+          0.14 * r,
+          0.052 * r,
+          pitch,
+          t,
+        );
+      }
+      return;
+    }
     for (let i = 0; i < 5; i++) {
       const t = i * 2.4;
       add(
@@ -90,8 +146,17 @@ function build(s: Site, a: Sketch, level: number) {
   for (const x of [0.58, W - 0.55]) {
     for (let y = 0.7; y < D - 1; y += 1.22) plant(x, y, 0.44 + Math.sin(x + y) * 0.11);
   }
-  palm(W - 1.05, home ? 3.1 : 11.7, home ? 4 : 5.5);
-  palm(0.92, D - 2.3, home ? 5 : 6.8);
+  if (home) {
+    const v = s.g0[0];
+    palm(Math.min(W - 0.48, v.x + v.w + 0.8), v.y + 1.5, 4.18);
+    palm(Math.min(W - 0.42, v.x + v.w + 1.46), v.y + 3.5, 5.1);
+    palm(Math.max(0.48, v.x - 0.7), v.y + 3.8, 3.72);
+    for (let j = 0; j < 12; j++) {
+      const x = j % 2 ? v.x - 0.38 : v.x + v.w + 0.38;
+      plant(x, v.y + j * 0.35, 0.68 + 0.29 * (j % 3));
+    }
+  } else palm(W - 1.05, 11.7, 5.5);
+  if (!home) palm(0.92, D - 2.3, 6.8);
   palm(W - 1, D - 1.1, 4.3);
   if (!home) {
     box(1, 0, 0.03, W - 2, s.revision === '00' ? (s.width === 8 ? 10 : 5.4) : 12.4, 0.035, '#ded4bf');
@@ -104,8 +169,13 @@ function build(s: Site, a: Sketch, level: number) {
     for (let y = 0.1; y < front - 0.4; y += 0.65) box(0.7, y, 0.1, 1.13, 0.57, 0.06, tile);
     if (s.revision === '00') box(1, front, 0.04, s.width === 8 ? 0.77 : 2.08, s.depth - front - 2, 0.06, tile);
   } else {
-    for (let y = 0.1; y < s.ground[0].y - a.deck - 0.2; y += 0.7)
-      box(W * 0.35, y, 0.04, 1.55, 0.58, 0.08, tile);
+    const v = s.g0[0];
+    const entry = v.x + v.w * 0.42;
+    for (let y = v.y - 1.32; y >= 0; y -= 0.7) box(entry - 0.8, y, 0.04, 1.6, 0.58, 0.045, tile);
+    for (let i = 0; i < 2; i++) {
+      box(entry - 1.38 + i * 0.1, v.y - 0.65 + i * 0.33, 0.04, 2.76 - i * 0.2, 0.33, 0.06 + i * 0.07, cedar);
+      box(entry - 1.4 + i * 0.1, v.y - 0.68 + i * 0.33, 0.1 + i * 0.07, 2.8 - i * 0.2, 0.36, 0.035, oak);
+    }
   }
   function panel(x: number, y: number, z: number, w: number, d: number, h: number) {
     box(x, y, z, w, d, h, wall);
@@ -122,6 +192,74 @@ function build(s: Site, a: Sketch, level: number) {
     box(x - 0.38, y - 0.38, z + 0.105, w + 0.76, d + 0.76, 0.12, '#646d60');
     for (let k = 0; k < w + 0.72; k += 0.34)
       box(x + k - 0.36, y - 0.36, z + 0.22, 0.03, d + 0.72, 0.026, '#869080');
+  }
+  // Surface details on the original wall. Keep the 2.4 m entry and the budget geometry unchanged.
+  function verandaWall(x: number, y: number, w: number, z: number) {
+    const left = w * 0.42 - 1.2,
+      right = left + 2.4;
+    if (a.paint === 0) {
+      for (let row = 0; row < 12; row++) {
+        for (let k = row % 2 ? 0.16 : 0.32; k < w - 0.04; k += 0.32) {
+          if (k < left || k > right || row === 11) {
+            box(x + k, y - 0.007, z + row * 0.235, 0.012, 0.009, 0.22, '#a35538');
+            if (row < 11 && k + 0.32 < left && Math.cos(8 * k + 4 * row) > 0.22)
+              box(
+                x + k + 0.012,
+                y - 0.005,
+                z + row * 0.235,
+                0.307,
+                0.006,
+                0.22,
+                row % 2 ? '#d88b59' : '#be6e46',
+              );
+          }
+        }
+      }
+    }
+    // Recessed cobogó screen, with a diagonal fin in each cell.
+    const screen = x + left / 2 - 0.61;
+    box(screen, y - 0.04, z + 0.65, 1.22, 0.045, 1.44, '#684126');
+    for (let i = 0; i <= 5; i++) box(screen + 0.235 * i, y - 0.16, z + 0.65, 0.045, 0.13, 1.45, '#e39765');
+    for (let j = 0; j <= 6; j++) {
+      box(screen, y - 0.16, z + 0.65 + j * 0.235, 1.22, 0.13, 0.04, '#f4b37a');
+      if (j < 6)
+        for (let i = 0; i < 5; i++)
+          add(
+            'cube',
+            '#ce7943',
+            screen + 0.14 + i * 0.235,
+            y - 0.1,
+            z + 0.79 + j * 0.235,
+            0.27,
+            0.1,
+            0.03,
+            -Math.PI / 4,
+          );
+    }
+    // Wood louvres, with a gap above the deck.
+    const start = x + right + 0.18,
+      width = (w - right - 0.42) / 3;
+    for (let i = 0; i < 3; i++) {
+      const xx = start + i * width;
+      box(xx, y - 0.07, z + 0.03, width - 0.015, 0.075, 2.34, '#593822');
+      for (const dx of [0, width - 0.078]) box(xx + dx, y - 0.15, z + 0.03, 0.063, 0.09, 2.34, cedar);
+      for (let k = 0; k < 23; k++)
+        add(
+          'cube',
+          k % 3 ? '#cf8d51' : '#c17d47',
+          xx + width / 2,
+          y - 0.115,
+          z + 0.096 + k * 0.1,
+          width - 0.13,
+          0.083,
+          0.051,
+          0,
+          0,
+          0.4,
+        );
+    }
+    box(x + left - 0.08, y - 0.12, z + 2.38, w - left, 0.18, 0.14, cedar);
+    for (const dx of [left - 0.09, right]) box(x + dx, y - 0.09, z, 0.09, 0.1, 2.38, oak);
   }
   function bed(x: number, y: number, z: number) {
     box(x, y, z, 1.5, 2, 0.34, cedar);
@@ -140,7 +278,8 @@ function build(s: Site, a: Sketch, level: number) {
       if (r.kind === 'living') {
         panel(x, y, z, w * 0.42 - 1.2, 0.14, h);
         panel(x + w * 0.42 + 1.2, y, z, w * 0.58 - 1.2, 0.14, h);
-        box(x + w * 0.42 - 1.2, y + 0.04, z, 2.4, 0.04, Math.min(h, 2.38), glass);
+        add('pane', glass, x + w * 0.42, y + 0.06, z + Math.min(h, 2.38) / 2, 2.4, 0.04, Math.min(h, 2.38));
+        if (h > 2.4) verandaWall(x, y, w, z);
         for (let t = -1.2; t <= 1.21; t += 0.8)
           box(x + w * 0.42 + t, y, z, 0.055, 0.12, Math.min(h, 2.38), dark);
         if (h > 2.4) panel(x + w * 0.42 - 1.2, y, z + 2.38, 2.4, 0.14, h - 2.38);
@@ -256,7 +395,35 @@ function build(s: Site, a: Sketch, level: number) {
   }
   if (home) {
     const r = s.g0[0];
-    if (level === -1) cover(r.x, r.y, 0.24 + high, r.w, r.d + s.ground[0].d * 2);
+    if (level === -1) {
+      const planterX = r.x + 0.62;
+      add('stem', '#c27b4b', planterX, r.y + 0.5, 0.51, 0.49, 0.49, 0.54, Math.PI);
+      add('stem', '#a95b35', planterX, r.y + 0.5, 0.78, 0.59, 0.59, 0.07, Math.PI);
+      plant(planterX, r.y + 0.5, 0.84, 0.78);
+      box(r.x + r.w * 0.49, r.y + r.d - 0.55, 2.32, 0.013, 0.013, 0.64, dark);
+      add('stem', '#d6995b', r.x + r.w * 0.49, r.y + r.d - 0.55, 2.24, 0.39, 0.39, 0.21);
+      cover(r.x, r.y, 0.24 + high, r.w, r.d + s.ground[0].d * 2);
+      box(r.x - 0.18, r.y, 2.66, r.w + 0.36, 0.17, 0.17, cedar);
+      const bays = Math.ceil(r.w / 1.26);
+      for (let i = 0; i <= bays; i++) {
+        box(r.x + (i * (r.w - 0.12)) / bays, r.y - 0.4, 2.83, 0.12, r.d + 0.4, 0.14, '#bb7c46');
+      }
+      for (let t = -0.28; t < r.d; t += 0.15) box(r.x - 0.32, r.y + t, 2.952, r.w + 0.64, 0.136, 0.015, oak);
+      // A pair of deck chairs, scaled to the shallowest veranda.
+      for (const dx of [r.w - 2.14, r.w - 1.33]) {
+        const x = r.x + dx,
+          y = r.y + r.d * 0.45;
+        for (const leg of [0, 0.51]) {
+          box(x + leg, y - 0.25, 0.24, 0.055, 0.06, 0.57, dark);
+          box(x + leg, y + 0.2, 0.24, 0.055, 0.06, 0.57, dark);
+          box(x + leg, y - 0.28, 0.8, 0.055, 0.57, 0.05, cedar);
+        }
+        box(x, y - 0.26, 0.57, 0.56, 0.49, 0.09, tile);
+        add('cube', '#d7ba8e', x + 0.28, y + 0.25, 0.88, 0.55, 0.07, 0.56, 0, 0, -0.2);
+      }
+    }
+    for (let k = 0; k < 4; k++)
+      plant(r.x + 0.2 + ((r.w * 0.42 - 2.15) * k) / 3, r.y - 0.43, 0.37 + (k % 2) * 0.18);
     for (const dx of [0, r.w * 0.65, r.w - 0.16]) box(r.x + dx, r.y, 0.24, 0.16, 0.16, high, cedar);
     for (let i = 0; i < 9; i++) box(r.x + r.w - 0.18, r.y + (i * r.d) / 9, 0.24, 0.13, 0.075, high, cedar);
     for (let k = 0; k < 5; k++) plant(r.x + r.w - 0.8 - k * 0.6, r.y - 0.5, 0.51);
@@ -264,24 +431,39 @@ function build(s: Site, a: Sketch, level: number) {
   for (const [key, list] of batch) {
     const [shape, color] = key.split(' ');
     const g =
-      shape === 'cube'
+      shape === 'cube' || shape === 'pane'
         ? new T.BoxGeometry()
         : shape === 'leaf'
           ? new T.IcosahedronGeometry(1, 0)
           : new T.CylinderGeometry(0.42, 0.62, 1, 9);
     const mesh = new T.InstancedMesh(
       g,
-      new T.MeshStandardMaterial({ color, roughness: 0.88, flatShading: true }),
+      new T.MeshStandardMaterial({
+        color,
+        roughness: 0.88,
+        flatShading: true,
+        ...(shape === 'pane' && { transparent: true, opacity: 0.37, roughness: 0.22 }),
+      }),
       list.length,
     );
     list.forEach((m, i) => mesh.setMatrixAt(i, m));
-    mesh.castShadow = true;
+    mesh.castShadow = shape !== 'pane';
     mesh.receiveShadow = true;
     group.add(mesh);
   }
   return group;
 }
-export default function Diorama({ s, a, level }: { s: Site; a: Sketch; level: number }) {
+export default function Diorama({
+  s,
+  a,
+  level,
+  facade = false,
+}: {
+  s: Site;
+  a: Sketch;
+  level: number;
+  facade?: boolean;
+}) {
   const root = useRef<HTMLDivElement>(null),
     tool = useRef<(v: number) => void>(() => {});
   const [bad, error] = useState(false);
@@ -303,9 +485,12 @@ export default function Diorama({ s, a, level }: { s: Site; a: Sketch; level: nu
     div.append(render.domElement);
     const world = new T.Scene();
     const m = build(s, a, level);
-    world.add(m, new T.HemisphereLight(0xfff8ed, 0xffe1c1, 1.94));
+    world.add(m, new T.HemisphereLight(0xfff8ed, 0xffe1c1, facade ? 2.35 : 1.94));
     const sun = new T.DirectionalLight(0xfff5df, 2);
-    sun.position.set(-14, 24, 10);
+    if (facade) {
+      sun.position.set(-10, 9, 26);
+      world.add(new T.DirectionalLight(0xfff7e4, 0.42));
+    } else sun.position.set(-14, 24, 10);
     sun.castShadow = true;
     const b = s.depth * 0.62;
     Object.assign(sun.shadow.camera, { left: -b, right: b, top: b, bottom: -b, far: 85 });
@@ -313,15 +498,26 @@ export default function Diorama({ s, a, level }: { s: Site; a: Sketch; level: nu
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.normalBias = 0.025;
     world.add(sun);
-    const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 180);
+    const camera = facade
+      ? new T.PerspectiveCamera(40, 1, 0.05, 180)
+      : new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 180);
     const controls = new OrbitControls(camera, render.domElement);
-    controls.maxPolarAngle = Math.PI * 0.487;
+    controls.maxPolarAngle = Math.PI * (facade ? 0.51 : 0.487);
     controls.minZoom = 0.53;
     controls.maxZoom = 4;
     const draw = () => render.render(world, camera);
     const reset = () => {
-      controls.target.set(0, 1, 0);
-      camera.position.set(-32, level === -1 ? (s.id === 'home' ? 17 : 23) : 58, s.id === 'home' ? 41 : 17);
+      if (facade) {
+        const front = s.depth / 2 - s.g0[0].y;
+        const width = s.g0[0].w;
+        controls.target.set(-width * 0.057, 1.82, front - 0.65);
+        camera.position.set(-width * 0.53, 1.28, front + width * 1.13);
+        controls.minDistance = 3;
+        controls.maxDistance = 54;
+      } else {
+        controls.target.set(0, 1, 0);
+        camera.position.set(-32, level === -1 ? (s.id === 'home' ? 17 : 23) : 58, s.id === 'home' ? 41 : 17);
+      }
       camera.zoom = 0.96;
       controls.update();
     };
@@ -330,12 +526,17 @@ export default function Diorama({ s, a, level }: { s: Site; a: Sketch; level: nu
       if (!div) return;
       const { clientWidth: w, clientHeight: h } = div;
       if (!h || !w) return;
-      const span = Math.max(
-        (s.depth * 1.02 + s.width * 0.51) * 1.05,
-        ((s.width * 0.92 + s.depth * 0.47) * (level === -1 ? 0.63 : 0.91) * w) / h + (4 * w) / h,
-      );
-      const b = span * 0.5;
-      Object.assign(camera, { left: -b, right: b, top: (b * h) / w, bottom: (-b * h) / w });
+      if (camera instanceof T.PerspectiveCamera) {
+        camera.aspect = w / h;
+        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(Math.max(0.248, 0.52 / camera.aspect)));
+      } else {
+        const span = Math.max(
+          (s.depth * 1.02 + s.width * 0.51) * 1.05,
+          ((s.width * 0.92 + s.depth * 0.47) * (level === -1 ? 0.63 : 0.91) * w) / h + (4 * w) / h,
+        );
+        const b = span * 0.5;
+        Object.assign(camera, { left: -b, right: b, top: (b * h) / w, bottom: (-b * h) / w });
+      }
       camera.updateProjectionMatrix();
       render.setSize(w, h);
       draw();
@@ -364,12 +565,12 @@ export default function Diorama({ s, a, level }: { s: Site; a: Sketch; level: nu
       render.dispose();
       render.domElement.remove();
     };
-  }, [s, a.opening, a.paint, level]);
+  }, [s, a.opening, a.paint, level, facade]);
   if (bad)
     return (
       <div className="studio-missing">
-        <House />
-        <p>WebGL indisponível. Use a planta para ver o modelo selecionado.</p>
+        {s.id === 'home' ? <Facade /> : <House />}
+        <p>WebGL indisponível. Abra a planta para ver o modelo selecionado.</p>
       </div>
     );
   return (
